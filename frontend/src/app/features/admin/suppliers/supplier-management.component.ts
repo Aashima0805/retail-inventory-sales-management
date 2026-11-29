@@ -29,10 +29,17 @@ import { Supplier, SupplierRequest, StockReceiptResponse } from '../../../core/m
     MatChipsModule,
   ],
   template: `
-    <div class="page-container">
-      <div class="header-section">
-        <h1>Supplier Management</h1>
-        <p>Maintain vendor directory and contact information for stock deliveries.</p>
+    <div class="ims-page">
+      <div class="ims-header">
+        <div>
+          <h1>Supplier Management</h1>
+          <p>Maintain vendor directory and contact information for stock deliveries.</p>
+        </div>
+        <div class="ims-header-actions">
+          <button mat-raised-button color="primary" (click)="openForm()">
+            <mat-icon>add_business</mat-icon> New Supplier
+          </button>
+        </div>
       </div>
 
       @if (loading()) {
@@ -40,16 +47,16 @@ import { Supplier, SupplierRequest, StockReceiptResponse } from '../../../core/m
       }
 
       @if (feedbackMessage()) {
-        <div class="feedback-banner" [class.success]="feedbackType() === 'success'" [class.error]="feedbackType() === 'error'">
-          <mat-icon>{{ feedbackType() === 'success' ? 'check_circle' : 'error' }}</mat-icon>
+        <div class="ims-banner" [class.success]="feedbackType() === 'success'" [class.error]="feedbackType() === 'error'">
+          <mat-icon>{{ feedbackType() === 'success' ? 'check_circle' : 'error_outline' }}</mat-icon>
           <span>{{ feedbackMessage() }}</span>
         </div>
       }
 
-      <mat-card class="content-card">
-        <div class="toolbar">
-          <div class="filters">
-            <mat-form-field appearance="outline" density="compact" class="search-input">
+      <mat-card class="ims-card ims-card-pad">
+        <div class="ims-toolbar">
+          <div class="ims-filters">
+            <mat-form-field appearance="outline" density="compact" class="search-field">
               <mat-label>Search Suppliers</mat-label>
               <input matInput [(ngModel)]="searchKeyword" (keyup.enter)="loadSuppliers()" placeholder="e.g. Apex, Rajesh" />
               <mat-icon matPrefix>search</mat-icon>
@@ -67,69 +74,63 @@ import { Supplier, SupplierRequest, StockReceiptResponse } from '../../../core/m
             <button mat-flat-button color="primary" (click)="loadSuppliers()">Filter</button>
             <button mat-stroked-button (click)="resetFilters()">Reset</button>
           </div>
-
-          <button mat-raised-button color="accent" (click)="openForm()">
-            <mat-icon>add_business</mat-icon> New Supplier
-          </button>
         </div>
 
         <!-- Supplier Form -->
         @if (showForm()) {
-          <mat-card class="form-card">
-            <mat-card-header>
-              <mat-card-title>{{ editingSupplierId() ? 'Edit Supplier' : 'Add New Supplier' }}</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-              <form [formGroup]="supplierForm" (ngSubmit)="saveSupplier()">
-                <div class="form-row">
-                  <mat-form-field appearance="outline">
-                    <mat-label>Supplier Name</mat-label>
-                    <input matInput formControlName="name" placeholder="e.g. Apex Food Distributors" />
-                    @if (supplierForm.get('name')?.invalid && supplierForm.get('name')?.touched) {
-                      <mat-error>Name is required (max 150 chars)</mat-error>
-                    }
-                  </mat-form-field>
+          <div class="ims-form-panel">
+            <div class="ims-form-panel-header">
+              <h3>{{ editingSupplierId() ? 'Edit Supplier' : 'Add New Supplier' }}</h3>
+            </div>
+            <form [formGroup]="supplierForm" (ngSubmit)="saveSupplier()">
+              <div class="ims-form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Supplier Name</mat-label>
+                  <input matInput formControlName="name" placeholder="e.g. Apex Food Distributors" />
+                  @if (supplierForm.get('name')?.invalid && supplierForm.get('name')?.touched) {
+                    <mat-error>Name is required (max 150 chars)</mat-error>
+                  }
+                </mat-form-field>
 
-                  <mat-form-field appearance="outline">
-                    <mat-label>Contact Person</mat-label>
-                    <input matInput formControlName="contactPerson" placeholder="e.g. Rajesh Sharma" />
-                  </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Contact Person</mat-label>
+                  <input matInput formControlName="contactPerson" placeholder="e.g. Rajesh Sharma" />
+                </mat-form-field>
 
-                  <mat-form-field appearance="outline">
-                    <mat-label>Phone</mat-label>
-                    <input matInput formControlName="phone" placeholder="+91 98765 43210" />
-                  </mat-form-field>
-                </div>
+                <mat-form-field appearance="outline">
+                  <mat-label>Phone</mat-label>
+                  <input matInput formControlName="phone" placeholder="+91 98765 43210" />
+                </mat-form-field>
+              </div>
 
-                <div class="form-row">
-                  <mat-form-field appearance="outline">
-                    <mat-label>Email</mat-label>
-                    <input matInput type="email" formControlName="email" placeholder="orders@supplier.com" />
-                    @if (supplierForm.get('email')?.invalid && supplierForm.get('email')?.touched) {
-                      <mat-error>Enter a valid email address</mat-error>
-                    }
-                  </mat-form-field>
+              <div class="ims-form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Email</mat-label>
+                  <input matInput type="email" formControlName="email" placeholder="orders@supplier.com" />
+                  @if (supplierForm.get('email')?.invalid && supplierForm.get('email')?.touched) {
+                    <mat-error>Enter a valid email address</mat-error>
+                  }
+                </mat-form-field>
 
-                  <mat-form-field appearance="outline" class="flex-grow">
-                    <mat-label>Address</mat-label>
-                    <input matInput formControlName="address" placeholder="Physical location / city" />
-                  </mat-form-field>
-                </div>
+                <mat-form-field appearance="outline" class="flex-grow">
+                  <mat-label>Address</mat-label>
+                  <input matInput formControlName="address" placeholder="Physical location / city" />
+                </mat-form-field>
+              </div>
 
-                <div class="form-actions">
-                  <button mat-button type="button" (click)="cancelForm()">Cancel</button>
-                  <button mat-raised-button color="primary" type="submit" [disabled]="supplierForm.invalid || loading()">
-                    {{ editingSupplierId() ? 'Update Supplier' : 'Save Supplier' }}
-                  </button>
-                </div>
-              </form>
-            </mat-card-content>
-          </mat-card>
+              <div class="ims-form-actions">
+                <button mat-button type="button" (click)="cancelForm()">Cancel</button>
+                <button mat-raised-button color="primary" type="submit" [disabled]="supplierForm.invalid || loading()">
+                  {{ editingSupplierId() ? 'Update Supplier' : 'Save Supplier' }}
+                </button>
+              </div>
+            </form>
+          </div>
         }
 
         <!-- Suppliers Table -->
-        <div class="table-wrap">
-          <table class="data-table">
+        <div class="ims-table-wrap">
+          <table class="ims-table">
             <thead>
               <tr>
                 <th>Supplier Name</th>
@@ -137,29 +138,34 @@ import { Supplier, SupplierRequest, StockReceiptResponse } from '../../../core/m
                 <th>Phone</th>
                 <th>Email</th>
                 <th>Address</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th class="text-center">Status</th>
+                <th class="text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
               @if (suppliers().length === 0) {
                 <tr>
-                  <td colspan="7" class="text-center py-4">No suppliers found matching criteria.</td>
+                  <td colspan="7">
+                    <div class="ims-empty">
+                      <mat-icon>local_shipping</mat-icon>
+                      No suppliers found matching criteria.
+                    </div>
+                  </td>
                 </tr>
               }
               @for (s of suppliers(); track s.id) {
                 <tr [class.inactive-row]="!s.isActive">
                   <td><strong>{{ s.name }}</strong></td>
-                  <td>{{ s.contactPerson ?? '-' }}</td>
-                  <td>{{ s.phone ?? '-' }}</td>
-                  <td>{{ s.email ?? '-' }}</td>
-                  <td>{{ s.address ?? '-' }}</td>
-                  <td>
-                    <span class="badge" [class.badge-active]="s.isActive" [class.badge-inactive]="!s.isActive">
+                  <td>{{ s.contactPerson ?? '—' }}</td>
+                  <td>{{ s.phone ?? '—' }}</td>
+                  <td>{{ s.email ?? '—' }}</td>
+                  <td>{{ s.address ?? '—' }}</td>
+                  <td class="text-center">
+                    <span class="ims-badge" [class.info]="s.isActive" [class.neutral]="!s.isActive">
                       {{ s.isActive ? 'Active' : 'Inactive' }}
                     </span>
                   </td>
-                  <td>
+                  <td class="text-center nowrap">
                     <button mat-icon-button color="accent" (click)="viewSupplierReceipts(s)" title="View Stock Receipts">
                       <mat-icon>receipt_long</mat-icon>
                     </button>
@@ -181,12 +187,12 @@ import { Supplier, SupplierRequest, StockReceiptResponse } from '../../../core/m
 
       <!-- Supplier Stock Receipts Modal -->
       @if (selectedSupplierForReceipts()) {
-        <div style="position:fixed;inset:0;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:1rem;">
-          <mat-card style="max-width:780px;width:100%;max-height:85vh;overflow-y:auto;padding:1.5rem;border-radius:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <div class="ims-modal-backdrop" (click)="closeSupplierReceipts()">
+          <div class="ims-modal lg" (click)="$event.stopPropagation()">
+            <div class="ims-modal-header">
               <div>
-                <h2 style="margin:0;color:#1a237e;">Stock Receipts — {{ selectedSupplierForReceipts()?.name }}</h2>
-                <small style="color:#64748b;">All incoming stock deliveries from this supplier</small>
+                <h2>Stock Receipts &mdash; {{ selectedSupplierForReceipts()?.name }}</h2>
+                <p>All incoming stock deliveries from this supplier</p>
               </div>
               <button mat-icon-button (click)="closeSupplierReceipts()">
                 <mat-icon>close</mat-icon>
@@ -197,21 +203,23 @@ import { Supplier, SupplierRequest, StockReceiptResponse } from '../../../core/m
               <mat-progress-bar mode="indeterminate" class="mb-3"></mat-progress-bar>
             }
 
-            <div class="table-wrap">
-              <table class="data-table">
+            <div class="ims-table-wrap">
+              <table class="ims-table">
                 <thead>
                   <tr>
                     <th>Receipt Ref</th>
                     <th>Received Date</th>
                     <th>Received By</th>
-                    <th style="text-align:right;">Total Units</th>
+                    <th class="text-right">Total Units</th>
                     <th>Notes</th>
                   </tr>
                 </thead>
                 <tbody>
                   @if (supplierReceipts().length === 0 && !receiptsLoading()) {
                     <tr>
-                      <td colspan="5" class="text-center py-4">No stock receipts found for this supplier.</td>
+                      <td colspan="5">
+                        <div class="ims-empty">No stock receipts found for this supplier.</div>
+                      </td>
                     </tr>
                   }
                   @for (r of supplierReceipts(); track r.id) {
@@ -219,132 +227,24 @@ import { Supplier, SupplierRequest, StockReceiptResponse } from '../../../core/m
                       <td><code>{{ r.receiptReference }}</code></td>
                       <td>{{ r.receivedDate | date:'medium' }}</td>
                       <td>{{ r.receivedByUsername }}</td>
-                      <td style="text-align:right;"><strong>{{ r.totalQuantityReceived }}</strong></td>
-                      <td>{{ r.notes ?? '-' }}</td>
+                      <td class="text-right"><strong>{{ r.totalQuantityReceived }}</strong></td>
+                      <td>{{ r.notes ?? '—' }}</td>
                     </tr>
                   }
                 </tbody>
               </table>
             </div>
 
-            <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
+            <div class="ims-modal-footer">
               <button mat-stroked-button (click)="closeSupplierReceipts()">Close</button>
             </div>
-          </mat-card>
+          </div>
         </div>
       }
     </div>
   `,
   styles: [`
-    .page-container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-    .header-section {
-      margin-bottom: 1.5rem;
-    }
-    .header-section h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: #1a237e;
-    }
-    .header-section p {
-      color: #64748b;
-      margin: 0;
-    }
-    .mb-3 { margin-bottom: 1rem; }
-    .content-card {
-      border-radius: 12px;
-      padding: 1.5rem;
-    }
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-bottom: 1.5rem;
-    }
-    .filters {
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .search-input {
-      min-width: 220px;
-    }
-    .form-card {
-      margin-bottom: 1.5rem;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-    }
-    .form-row {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-top: 1rem;
-    }
-    .form-row mat-form-field {
-      flex: 1;
-      min-width: 200px;
-    }
-    .flex-grow {
-      flex: 2 !important;
-    }
-    .form-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.75rem;
-      margin-top: 1rem;
-    }
-    .table-wrap {
-      overflow-x: auto;
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-    }
-    .data-table th {
-      background: #f1f5f9;
-      padding: 12px;
-      text-align: left;
-      font-weight: 600;
-      color: #475569;
-      border-bottom: 2px solid #e2e8f0;
-    }
-    .data-table td {
-      padding: 12px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #1e293b;
-    }
-    .inactive-row {
-      opacity: 0.6;
-      background: #f8fafc;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 9999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-    .badge-active { background: #e0f2fe; color: #0369a1; }
-    .badge-inactive { background: #f1f5f9; color: #64748b; }
-    .feedback-banner {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
-    }
-    .feedback-banner.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-    .feedback-banner.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .nowrap { white-space: nowrap; }
   `],
 })
 export class SupplierManagementComponent implements OnInit {

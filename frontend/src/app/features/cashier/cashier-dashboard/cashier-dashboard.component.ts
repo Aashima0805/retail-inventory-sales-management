@@ -22,106 +22,107 @@ import { printSaleReceipt } from '../../../core/utils/receipt-print.util';
     MatProgressBarModule,
   ],
   template: `
-    <div class="dashboard-header no-print">
-      <div>
-        <h1>Cashier Dashboard</h1>
-        <p>Welcome, <strong>{{ currentUser()?.fullName }}</strong>. Store checkout register and shift summary.</p>
+    <div class="ims-page">
+      <div class="ims-header no-print">
+        <div>
+          <h1>Cashier Dashboard</h1>
+          <p>Welcome, <strong>{{ currentUser()?.fullName }}</strong>. Store checkout register and shift summary.</p>
+        </div>
+        <div class="ims-header-actions">
+          <button mat-raised-button color="primary" routerLink="/cashier/pos" class="pos-action-btn">
+            <mat-icon>point_of_sale</mat-icon> Open Register / POS
+          </button>
+        </div>
       </div>
-      <div class="header-actions">
-        <button mat-raised-button color="accent" routerLink="/cashier/pos" class="pos-action-btn">
-          <mat-icon>point_of_sale</mat-icon> Open Register / POS
-        </button>
-      </div>
-    </div>
 
-    @if (loading()) {
-      <mat-progress-bar mode="indeterminate" class="mb-4"></mat-progress-bar>
-    }
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" class="mb-4 no-print"></mat-progress-bar>
+      }
 
-    <!-- Shift KPI Summary -->
-    <div class="kpi-grid no-print">
-      <mat-card class="kpi-card">
-        <mat-card-content>
-          <div class="kpi-icon-wrap bg-green">
+      <!-- Shift KPI Summary -->
+      <div class="ims-kpi-grid no-print">
+        <div class="ims-kpi-card">
+          <div class="ims-kpi-icon green">
             <mat-icon>payments</mat-icon>
           </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Today's Sales Total</span>
-            <span class="kpi-value">₹{{ todayTotal() | number:'1.2-2' }}</span>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Today's Sales Total</span>
+            <span class="ims-kpi-value">₹{{ todayTotal() | number:'1.2-2' }}</span>
           </div>
-        </mat-card-content>
-      </mat-card>
+        </div>
 
-      <mat-card class="kpi-card">
-        <mat-card-content>
-          <div class="kpi-icon-wrap bg-blue">
-            <mat-icon>receipt</mat-icon>
+        <div class="ims-kpi-card">
+          <div class="ims-kpi-icon blue">
+            <mat-icon>receipt_long</mat-icon>
           </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Transactions Today</span>
-            <span class="kpi-value">{{ todayCount() }}</span>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Transactions Today</span>
+            <span class="ims-kpi-value">{{ todayCount() }}</span>
           </div>
-        </mat-card-content>
-      </mat-card>
+        </div>
 
-      <mat-card class="kpi-card">
-        <mat-card-content>
-          <div class="kpi-icon-wrap bg-purple">
+        <div class="ims-kpi-card">
+          <div class="ims-kpi-icon teal">
             <mat-icon>badge</mat-icon>
           </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Active Cashier</span>
-            <span class="kpi-value-sm">{{ currentUser()?.fullName }}</span>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Active Cashier</span>
+            <span class="ims-kpi-value sm">{{ currentUser()?.fullName }}</span>
           </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-
-    <!-- Quick Navigation Modules -->
-    <div class="section-title no-print">
-      <h2>Quick Actions</h2>
-    </div>
-    <div class="card-grid no-print">
-      <mat-card class="action-card highlight" routerLink="/cashier/pos">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">point_of_sale</mat-icon>
-          <mat-card-title>New Sale (POS)</mat-card-title>
-          <mat-card-subtitle>Scan items, calculate totals & complete checkout</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
-
-      <mat-card class="action-card" routerLink="/cashier/history">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">receipt_long</mat-icon>
-          <mat-card-title>My Sales History</mat-card-title>
-          <mat-card-subtitle>Review previous receipts and reprint orders</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
-    </div>
-
-    <!-- Recent Sales Table -->
-    <div class="recent-sales-section no-print">
-      <div class="section-header-row">
-        <h2>Your Recent Sales</h2>
-        <a routerLink="/cashier/history" class="view-all-link">View All History →</a>
+        </div>
       </div>
 
-      <mat-card class="table-card">
-        <div class="table-wrap">
-          <table class="data-table">
+      <!-- Quick Navigation Modules -->
+      <div class="ims-section-header no-print">
+        <h2>Quick Actions</h2>
+      </div>
+      <div class="card-grid no-print">
+        <div class="action-tile highlight" routerLink="/cashier/pos">
+          <div class="action-icon teal"><mat-icon>point_of_sale</mat-icon></div>
+          <div class="action-body">
+            <h3>New Sale (POS)</h3>
+            <p>Scan items, calculate totals &amp; complete checkout</p>
+          </div>
+          <mat-icon class="action-arrow">chevron_right</mat-icon>
+        </div>
+
+        <div class="action-tile" routerLink="/cashier/history">
+          <div class="action-icon blue"><mat-icon>receipt_long</mat-icon></div>
+          <div class="action-body">
+            <h3>My Sales History</h3>
+            <p>Review previous receipts and reprint orders</p>
+          </div>
+          <mat-icon class="action-arrow">chevron_right</mat-icon>
+        </div>
+      </div>
+
+      <!-- Recent Sales Table -->
+      <div class="ims-section-header no-print">
+        <h2>Your Recent Sales</h2>
+        <a routerLink="/cashier/history" class="ims-link">View All History &rarr;</a>
+      </div>
+
+      <mat-card class="ims-card ims-card-pad no-print">
+        <div class="ims-table-wrap">
+          <table class="ims-table">
             <thead>
               <tr>
                 <th>Receipt #</th>
                 <th>Time</th>
                 <th>Items Sold</th>
-                <th style="text-align: right;">Total Amount</th>
-                <th style="text-align: center; width: 100px;">Receipt</th>
+                <th class="text-right">Total Amount</th>
+                <th class="text-center" style="width: 100px;">Receipt</th>
               </tr>
             </thead>
             <tbody>
               @if (recentSales().length === 0 && !loading()) {
                 <tr>
-                  <td colspan="5" class="text-center py-4">No recent sales records for today.</td>
+                  <td colspan="5">
+                    <div class="ims-empty">
+                      <mat-icon>point_of_sale</mat-icon>
+                      No recent sales records for today.
+                    </div>
+                  </td>
                 </tr>
               }
               @for (sale of recentSales(); track sale.id) {
@@ -129,8 +130,8 @@ import { printSaleReceipt } from '../../../core/utils/receipt-print.util';
                   <td><code>{{ sale.receiptNumber }}</code></td>
                   <td>{{ sale.saleDate | date:'shortTime' }}</td>
                   <td>{{ sale.items.length || 0 }} item(s)</td>
-                  <td style="text-align: right;"><strong>₹{{ sale.totalAmount | number:'1.2-2' }}</strong></td>
-                  <td style="text-align: center;">
+                  <td class="text-right"><strong>₹{{ sale.totalAmount | number:'1.2-2' }}</strong></td>
+                  <td class="text-center">
                     <button mat-icon-button color="primary" (click)="viewReceipt(sale)" title="View Receipt">
                       <mat-icon>receipt</mat-icon>
                     </button>
@@ -145,9 +146,9 @@ import { printSaleReceipt } from '../../../core/utils/receipt-print.util';
 
     <!-- RECEIPT MODAL -->
     @if (selectedSale()) {
-      <div class="receipt-backdrop no-print">
-        <mat-card class="receipt-dialog-card">
-          <div class="dialog-actions-top">
+      <div class="ims-modal-backdrop no-print" (click)="closeReceipt()">
+        <div class="ims-modal sm receipt-modal" (click)="$event.stopPropagation()">
+          <div class="dialog-actions-top no-print">
             <button mat-icon-button (click)="closeReceipt()">
               <mat-icon>close</mat-icon>
             </button>
@@ -206,7 +207,7 @@ import { printSaleReceipt } from '../../../core/utils/receipt-print.util';
             </div>
           </div>
 
-          <div class="modal-buttons no-print">
+          <div class="ims-modal-footer no-print">
             <button mat-flat-button color="primary" (click)="printReceipt()">
               <mat-icon>print</mat-icon> Print Receipt
             </button>
@@ -215,252 +216,65 @@ import { printSaleReceipt } from '../../../core/utils/receipt-print.util';
             </button>
             <button mat-stroked-button (click)="closeReceipt()">Close</button>
           </div>
-        </mat-card>
+        </div>
       </div>
     }
   `,
   styles: [`
-    .dashboard-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .dashboard-header h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: #1a237e;
-    }
-    .dashboard-header p {
-      color: #475569;
-      margin: 0;
-    }
-    .pos-action-btn {
-      height: 48px;
-      font-size: 1rem;
-      padding: 0 1.5rem;
-    }
-    .mb-4 { margin-bottom: 1.5rem; }
-    .kpi-grid {
+    .pos-action-btn { height: 44px; padding: 0 1.25rem !important; }
+    .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 1rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.75rem;
     }
-    .kpi-card {
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .kpi-card mat-card-content {
+    .action-tile {
+      background: var(--ims-surface);
+      border: 1px solid var(--ims-border);
+      border-radius: var(--ims-radius-md);
+      padding: 1.125rem 1.25rem;
       display: flex;
       align-items: center;
       gap: 1rem;
-      padding: 1.25rem !important;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .kpi-icon-wrap {
-      width: 48px;
-      height: 48px;
+    .action-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--ims-shadow-md);
+      border-color: var(--ims-primary-border);
+    }
+    .action-tile.highlight {
+      border-left: 4px solid var(--ims-primary);
+    }
+    .action-icon {
+      width: 44px;
+      height: 44px;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
-    .kpi-icon-wrap mat-icon {
-      color: white;
-      font-size: 24px;
-      width: 24px;
-      height: 24px;
-    }
-    .bg-green { background: #16a34a; }
-    .bg-blue { background: #2563eb; }
-    .bg-purple { background: #7c3aed; }
-    .kpi-info {
-      display: flex;
-      flex-direction: column;
-    }
-    .kpi-label {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #64748b;
-      font-weight: 600;
-    }
-    .kpi-value {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .kpi-value-sm {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #1e293b;
-    }
-    .section-title h2 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: #1e293b;
-      margin: 0 0 1rem;
-    }
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-    }
-    .action-card {
-      border-radius: 12px;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .action-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
-    }
-    .action-card.highlight {
-      border-left: 4px solid #1a237e;
-    }
-    .recent-sales-section {
-      margin-top: 1rem;
-    }
-    .section-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-    .section-header-row h2 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: #1e293b;
-      margin: 0;
-    }
-    .view-all-link {
-      color: #1a237e;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-    .view-all-link:hover {
-      text-decoration: underline;
-    }
-    .table-card {
-      border-radius: 12px;
-      padding: 1rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .table-wrap {
-      overflow-x: auto;
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-    }
-    .data-table th {
-      background: #f1f5f9;
-      padding: 12px;
-      text-align: left;
-      font-weight: 600;
-      color: #475569;
-      border-bottom: 2px solid #e2e8f0;
-    }
-    .data-table td {
-      padding: 12px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #1e293b;
-    }
-    .receipt-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 1rem;
-    }
-    .receipt-dialog-card {
-      max-width: 460px;
-      width: 100%;
-      border-radius: 12px;
-      padding: 1.5rem;
-      background: white;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    }
-    .dialog-actions-top {
-      display: flex;
-      justify-content: flex-end;
-    }
-    .receipt-paper {
-      font-family: 'Courier New', Courier, monospace;
-      padding: 1rem;
-      background: #fff;
-    }
-    .store-header {
-      text-align: center;
-      margin-bottom: 1rem;
-      border-bottom: 1px dashed #94a3b8;
-      padding-bottom: 0.75rem;
-    }
-    .store-header h2 { margin: 0; font-size: 1.3rem; }
-    .store-header p { margin: 2px 0 8px; color: #64748b; font-size: 0.85rem; }
-    .receipt-meta {
-      font-size: 0.8rem;
-      text-align: left;
-      line-height: 1.4;
-    }
-    .receipt-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      margin: 1rem 0;
-    }
-    .receipt-table th {
-      text-align: left;
-      border-bottom: 1px solid #cbd5e1;
-      padding: 4px;
-    }
-    .receipt-table td {
-      padding: 6px 4px;
-      border-bottom: 1px dashed #e2e8f0;
-    }
-    .receipt-totals {
-      border-top: 1px solid #cbd5e1;
-      padding-top: 8px;
-      margin-top: 8px;
-    }
-    .receipt-total-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      margin-bottom: 4px;
-    }
-    .receipt-total-row.grand {
-      font-size: 1.2rem;
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px solid #000;
-    }
-    .receipt-footer {
-      text-align: center;
-      margin-top: 1.5rem;
-      border-top: 1px dashed #94a3b8;
-      padding-top: 0.75rem;
-      font-size: 0.8rem;
-      color: #64748b;
-    }
-    .modal-buttons {
-      display: flex;
-      gap: 0.75rem;
-      justify-content: flex-end;
-      margin-top: 1.5rem;
-    }
+    .action-icon.teal { background: var(--ims-primary-soft); color: var(--ims-primary); }
+    .action-icon.blue { background: #eff6ff; color: #1d4ed8; }
+    .action-body { flex: 1; }
+    .action-body h3 { margin: 0 0 2px; font-size: 1rem; font-weight: 700; }
+    .action-body p { margin: 0; font-size: 0.825rem; color: var(--ims-text-muted); }
+    .action-arrow { color: #94a3b8; }
+    .dialog-actions-top { display: flex; justify-content: flex-end; }
+    .receipt-paper { font-family: var(--ims-font-mono); padding: 0.5rem 0.75rem; background: #fff; }
+    .store-header { text-align: center; margin-bottom: 1rem; border-bottom: 1px dashed #94a3b8; padding-bottom: 0.75rem; }
+    .store-header h2 { margin: 0; font-size: 1.2rem; }
+    .store-header p { margin: 2px 0 8px; color: var(--ims-text-muted); font-size: 0.8rem; }
+    .receipt-meta { font-size: 0.78rem; text-align: left; line-height: 1.5; }
+    .receipt-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 1rem 0; }
+    .receipt-table th { text-align: left; border-bottom: 1px solid #cbd5e1; padding: 4px; }
+    .receipt-table td { padding: 6px 4px; border-bottom: 1px dashed #e2e8f0; }
+    .receipt-totals { border-top: 1px solid #cbd5e1; padding-top: 8px; margin-top: 8px; }
+    .receipt-total-row { display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 4px; }
+    .receipt-total-row.grand { font-size: 1.15rem; margin-top: 6px; padding-top: 6px; border-top: 1px solid #0f172a; }
+    .receipt-footer { text-align: center; margin-top: 1.25rem; border-top: 1px dashed #94a3b8; padding-top: 0.75rem; font-size: 0.78rem; color: var(--ims-text-muted); }
   `],
 })
 export class CashierDashboardComponent implements OnInit {

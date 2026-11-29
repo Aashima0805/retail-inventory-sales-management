@@ -35,14 +35,14 @@ import { Product } from '../../../core/models/admin.models';
     MatDividerModule,
   ],
   template: `
-    <div class="page-container">
-      <div class="header-section">
+    <div class="ims-page">
+      <div class="ims-header">
         <div>
-          <h1>Stock Levels & Low-Stock Alerts</h1>
+          <h1>Stock Levels &amp; Low-Stock Alerts</h1>
           <p>Monitor real-time inventory levels, reorder thresholds and shortages.</p>
         </div>
-        <div class="header-actions">
-          <button mat-raised-button color="accent" routerLink="/inventory/receive">
+        <div class="ims-header-actions">
+          <button mat-raised-button color="primary" routerLink="/inventory/receive">
             <mat-icon>move_to_inbox</mat-icon> Receive Stock
           </button>
         </div>
@@ -54,13 +54,11 @@ import { Product } from '../../../core/models/admin.models';
 
       <!-- Low Stock Alert Banner -->
       @if (lowStockCount() > 0) {
-        <div class="alert-banner">
-          <div class="alert-icon-box">
-            <mat-icon>warning</mat-icon>
-          </div>
+        <div class="ims-banner warning alert-banner-box">
+          <mat-icon>warning_amber</mat-icon>
           <div class="alert-content">
-            <strong>{{ lowStockCount() }} product(s) are at or below reorder level!</strong>
-            <p>Replenishment is required to prevent stockouts.</p>
+            <strong>{{ lowStockCount() }} product(s) are at or below reorder level.</strong>
+            <span>Replenishment is required to prevent stockouts.</span>
           </div>
           <button mat-flat-button color="warn" (click)="filterMode = 'low'; applyFilter()">
             View Low Stock Items
@@ -68,21 +66,21 @@ import { Product } from '../../../core/models/admin.models';
         </div>
       }
 
-      <mat-card class="content-card">
+      <mat-card class="ims-card ims-card-pad">
         <!-- Filter Toolbar -->
-        <div class="toolbar">
-          <mat-form-field appearance="outline" density="compact" class="search-input">
-            <mat-label>Search Product Name / SKU</mat-label>
-            <input matInput [(ngModel)]="searchKeyword" (ngModelChange)="applyFilter()" placeholder="e.g. Milk, BEV-001" />
-            <mat-icon matPrefix>search</mat-icon>
-          </mat-form-field>
+        <div class="ims-toolbar">
+          <div class="ims-filters">
+            <mat-form-field appearance="outline" density="compact" class="search-field">
+              <mat-label>Search Product Name / SKU</mat-label>
+              <input matInput [(ngModel)]="searchKeyword" (ngModelChange)="applyFilter()" placeholder="e.g. Milk, BEV-001" />
+              <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
 
-          <mat-button-toggle-group [(ngModel)]="filterMode" (change)="onFilterModeChange()">
-            <mat-button-toggle value="all">All Products ({{ totalElements() }})</mat-button-toggle>
-            <mat-button-toggle value="low" class="toggle-warn">
-              Low Stock Alerts ({{ lowStockCount() }})
-            </mat-button-toggle>
-          </mat-button-toggle-group>
+            <mat-button-toggle-group [(ngModel)]="filterMode" (change)="onFilterModeChange()">
+              <mat-button-toggle value="all">All Products ({{ totalElements() }})</mat-button-toggle>
+              <mat-button-toggle value="low">Low Stock Alerts ({{ lowStockCount() }})</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
 
           <button mat-stroked-button (click)="refresh()" [disabled]="loading()">
             <mat-icon>refresh</mat-icon> Refresh
@@ -90,28 +88,33 @@ import { Product } from '../../../core/models/admin.models';
         </div>
 
         <!-- Stock Table -->
-        <div class="table-wrap">
-          <table class="data-table">
+        <div class="ims-table-wrap">
+          <table class="ims-table">
             <thead>
               <tr>
                 <th>Product Name</th>
                 <th>SKU</th>
                 <th>Category</th>
-                <th style="text-align: right;">Current Stock</th>
-                <th style="text-align: right;">Reorder Level</th>
-                <th style="text-align: right;">Unit Price</th>
-                <th style="text-align: center;">Status</th>
-                <th style="text-align: center; width: 120px;">Action</th>
+                <th class="text-right">Current Stock</th>
+                <th class="text-right">Reorder Level</th>
+                <th class="text-right">Unit Price</th>
+                <th class="text-center">Status</th>
+                <th class="text-center" style="width: 170px;">Action</th>
               </tr>
             </thead>
             <tbody>
               @if (displayedProducts().length === 0 && !loading()) {
                 <tr>
-                  <td colspan="8" class="text-center py-4">No matching products found.</td>
+                  <td colspan="8">
+                    <div class="ims-empty">
+                      <mat-icon>inventory_2</mat-icon>
+                      No matching products found.
+                    </div>
+                  </td>
                 </tr>
               }
               @for (product of displayedProducts(); track product.id) {
-                <tr [class.row-alert]="product.currentStock <= product.reorderLevel">
+                <tr [class.alert-row]="product.currentStock <= product.reorderLevel">
                   <td>
                     <strong>{{ product.name }}</strong>
                     @if (product.description) {
@@ -120,41 +123,42 @@ import { Product } from '../../../core/models/admin.models';
                   </td>
                   <td><code>{{ product.sku }}</code></td>
                   <td>{{ product.category.name || '—' }}</td>
-                  <td style="text-align: right;">
-                    <span class="stock-qty" [class.qty-zero]="product.currentStock === 0" [class.qty-low]="product.currentStock > 0 && product.currentStock <= product.reorderLevel">
+                  <td class="text-right">
+                    <span class="ims-badge"
+                      [class.danger]="product.currentStock === 0"
+                      [class.warning]="product.currentStock > 0 && product.currentStock <= product.reorderLevel"
+                      [class.success]="product.currentStock > product.reorderLevel">
                       {{ product.currentStock }}
                     </span>
                   </td>
-                  <td style="text-align: right;">{{ product.reorderLevel }}</td>
-                  <td style="text-align: right;">₹{{ product.price | number:'1.2-2' }}</td>
-                  <td style="text-align: center;">
+                  <td class="text-right">{{ product.reorderLevel }}</td>
+                  <td class="text-right">₹{{ product.price | number:'1.2-2' }}</td>
+                  <td class="text-center">
                     @if (product.currentStock === 0) {
-                      <span class="badge badge-out">Out of Stock</span>
+                      <span class="ims-badge danger">Out of Stock</span>
                     } @else if (product.currentStock <= product.reorderLevel) {
-                      <span class="badge badge-low">Low Stock</span>
+                      <span class="ims-badge warning">Low Stock</span>
                     } @else {
-                      <span class="badge badge-ok">In Stock</span>
+                      <span class="ims-badge success">In Stock</span>
                     }
                   </td>
-                  <td style="text-align: center;">
+                  <td class="text-center">
                     <div class="row-actions">
                       @if (isAdmin()) {
                         <button
-                          mat-button
+                          mat-icon-button
                           color="accent"
                           (click)="openAdjustmentDialog(product)"
-                          class="action-btn"
                           title="Manual Stock Adjustment (Admin only)"
                         >
-                          <mat-icon>tune</mat-icon> Adjust
+                          <mat-icon>tune</mat-icon>
                         </button>
                       }
                       <button
-                        mat-button
+                        mat-stroked-button
                         color="primary"
                         routerLink="/inventory/receive"
                         [queryParams]="{ productId: product.id, supplierId: null }"
-                        class="action-btn"
                       >
                         <mat-icon>add_circle_outline</mat-icon> Receive
                       </button>
@@ -168,14 +172,14 @@ import { Product } from '../../../core/models/admin.models';
 
         <!-- Pagination -->
         @if (filterMode === 'all' && totalPages() > 1) {
-          <div class="pagination-bar">
+          <div class="ims-pagination">
             <span>Page {{ currentPage() + 1 }} of {{ totalPages() }} ({{ totalElements() }} items)</span>
-            <div class="page-controls">
-              <button mat-icon-button [disabled]="currentPage() === 0" (click)="goToPage(currentPage() - 1)">
-                <mat-icon>chevron_left</mat-icon>
+            <div class="ims-page-actions">
+              <button mat-stroked-button [disabled]="currentPage() === 0" (click)="goToPage(currentPage() - 1)">
+                <mat-icon>chevron_left</mat-icon> Previous
               </button>
-              <button mat-icon-button [disabled]="currentPage() >= totalPages() - 1" (click)="goToPage(currentPage() + 1)">
-                <mat-icon>chevron_right</mat-icon>
+              <button mat-stroked-button [disabled]="currentPage() >= totalPages() - 1" (click)="goToPage(currentPage() + 1)">
+                Next <mat-icon>chevron_right</mat-icon>
               </button>
             </div>
           </div>
@@ -184,11 +188,11 @@ import { Product } from '../../../core/models/admin.models';
 
       <!-- STOCK ADJUSTMENT MODAL (ADMIN ONLY) -->
       @if (adjustingProduct(); as product) {
-        <div class="modal-backdrop">
-          <mat-card class="modal-dialog-card">
-            <div class="modal-header">
+        <div class="ims-modal-backdrop">
+          <div class="ims-modal">
+            <div class="ims-modal-header">
               <div class="header-title-wrap">
-                <mat-icon color="accent" class="modal-title-icon">tune</mat-icon>
+                <div class="ims-kpi-icon teal"><mat-icon>tune</mat-icon></div>
                 <div>
                   <h2>Adjust Stock Level</h2>
                   <p>Product: <strong>{{ product.name }}</strong> (<code>{{ product.sku }}</code>)</p>
@@ -199,89 +203,75 @@ import { Product } from '../../../core/models/admin.models';
               </button>
             </div>
 
-            <mat-divider></mat-divider>
-
-            <div class="modal-body">
-              <div class="stock-overview-box">
-                <div class="stat-col">
-                  <span class="stat-label">Current Stock</span>
-                  <span class="stat-val">{{ product.currentStock }}</span>
-                </div>
-                <div class="stat-col-arrow">
-                  <mat-icon>arrow_forward</mat-icon>
-                </div>
-                <div class="stat-col">
-                  <span class="stat-label">Adjustment</span>
-                  <span class="stat-val" [class.text-green]="adjustmentQuantityChange > 0" [class.text-red]="adjustmentQuantityChange < 0">
-                    {{ adjustmentQuantityChange > 0 ? '+' + adjustmentQuantityChange : adjustmentQuantityChange }}
-                  </span>
-                </div>
-                <div class="stat-col-arrow">
-                  <mat-icon>trending_flat</mat-icon>
-                </div>
-                <div class="stat-col">
-                  <span class="stat-label">New Balance</span>
-                  <span class="stat-val new-balance" [class.text-red]="(product.currentStock + adjustmentQuantityChange) < 0">
-                    {{ product.currentStock + adjustmentQuantityChange }}
-                  </span>
-                </div>
+            <div class="stock-overview-box">
+              <div class="stat-col">
+                <span class="stat-label">Current Stock</span>
+                <span class="stat-val">{{ product.currentStock }}</span>
               </div>
-
-              @if ((product.currentStock + adjustmentQuantityChange) < 0) {
-                <div class="warning-banner">
-                  <mat-icon>error</mat-icon>
-                  <span>Resulting stock cannot be negative. Maximum reduction is {{ product.currentStock }}.</span>
-                </div>
-              }
-
-              <div class="form-group-field">
-                <mat-form-field appearance="outline" class="w-100">
-                  <mat-label>Quantity Change (+/-)</mat-label>
-                  <input
-                    matInput
-                    type="number"
-                    [(ngModel)]="adjustmentQuantityChange"
-                    placeholder="e.g. -5 for damage, +10 for correction"
-                    required
-                  />
-                  <mat-hint>Enter negative number to reduce, positive to increase.</mat-hint>
-                </mat-form-field>
+              <mat-icon class="arrow-icon">arrow_forward</mat-icon>
+              <div class="stat-col">
+                <span class="stat-label">Adjustment</span>
+                <span class="stat-val" [class.text-green]="adjustmentQuantityChange > 0" [class.text-red]="adjustmentQuantityChange < 0">
+                  {{ adjustmentQuantityChange > 0 ? '+' + adjustmentQuantityChange : adjustmentQuantityChange }}
+                </span>
               </div>
-
-              <div class="quick-reasons-wrap">
-                <span class="quick-reasons-label">Common Reasons:</span>
-                <div class="chips-list">
-                  <button type="button" class="reason-pill" (click)="setReason('Damaged / Broken stock')">Damaged</button>
-                  <button type="button" class="reason-pill" (click)="setReason('Annual inventory audit discrepancy')">Audit Discrepancy</button>
-                  <button type="button" class="reason-pill" (click)="setReason('Stock shrinkage / Lost')">Shrinkage / Loss</button>
-                  <button type="button" class="reason-pill" (click)="setReason('Expired / spoiled goods')">Expired / Spoiled</button>
-                  <button type="button" class="reason-pill" (click)="setReason('Returned to stock')">Returned</button>
-                </div>
+              <mat-icon class="arrow-icon">trending_flat</mat-icon>
+              <div class="stat-col">
+                <span class="stat-label">New Balance</span>
+                <span class="stat-val new-balance" [class.text-red]="(product.currentStock + adjustmentQuantityChange) < 0">
+                  {{ product.currentStock + adjustmentQuantityChange }}
+                </span>
               </div>
-
-              <div class="form-group-field">
-                <mat-form-field appearance="outline" class="w-100">
-                  <mat-label>Adjustment Reason *</mat-label>
-                  <input
-                    matInput
-                    [(ngModel)]="adjustmentReason"
-                    placeholder="Explain why this manual adjustment is being recorded"
-                    maxlength="255"
-                    required
-                  />
-                </mat-form-field>
-              </div>
-
-              @if (adjustmentFeedback()) {
-                <div class="warning-banner" style="background: #fee2e2; color: #991b1b;">
-                  <span>{{ adjustmentFeedback() }}</span>
-                </div>
-              }
             </div>
 
-            <mat-divider></mat-divider>
+            @if ((product.currentStock + adjustmentQuantityChange) < 0) {
+              <div class="ims-banner error">
+                <mat-icon>error_outline</mat-icon>
+                <span>Resulting stock cannot be negative. Maximum reduction is {{ product.currentStock }}.</span>
+              </div>
+            }
 
-            <div class="modal-footer">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Quantity Change (+/-)</mat-label>
+              <input
+                matInput
+                type="number"
+                [(ngModel)]="adjustmentQuantityChange"
+                placeholder="e.g. -5 for damage, +10 for correction"
+                required
+              />
+              <mat-hint>Enter negative number to reduce, positive to increase.</mat-hint>
+            </mat-form-field>
+
+            <div class="quick-reasons-wrap">
+              <span class="quick-reasons-label">Common Reasons:</span>
+              <div class="chips-list">
+                <button type="button" class="reason-pill" (click)="setReason('Damaged / Broken stock')">Damaged</button>
+                <button type="button" class="reason-pill" (click)="setReason('Annual inventory audit discrepancy')">Audit Discrepancy</button>
+                <button type="button" class="reason-pill" (click)="setReason('Stock shrinkage / Lost')">Shrinkage / Loss</button>
+                <button type="button" class="reason-pill" (click)="setReason('Expired / spoiled goods')">Expired / Spoiled</button>
+                <button type="button" class="reason-pill" (click)="setReason('Returned to stock')">Returned</button>
+              </div>
+            </div>
+
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Adjustment Reason *</mat-label>
+              <input
+                matInput
+                [(ngModel)]="adjustmentReason"
+                placeholder="Explain why this manual adjustment is being recorded"
+                maxlength="255"
+                required
+              />
+            </mat-form-field>
+
+            @if (adjustmentFeedback()) {
+              <div class="ims-banner error">
+                <span>{{ adjustmentFeedback() }}</span>
+              </div>
+            }
+
+            <div class="ims-modal-footer">
               <button mat-button (click)="closeAdjustmentDialog()" [disabled]="adjustmentLoading()">Cancel</button>
               <button
                 mat-raised-button
@@ -293,308 +283,50 @@ import { Product } from '../../../core/models/admin.models';
                 {{ adjustmentLoading() ? 'Saving...' : 'Apply Stock Adjustment' }}
               </button>
             </div>
-          </mat-card>
+          </div>
         </div>
       }
     </div>
   `,
   styles: [`
-    .page-container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-    .header-section {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .header-section h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.75rem;
-      font-weight: 600;
-      color: #1a237e;
-    }
-    .header-section p {
-      color: #475569;
-      margin: 0;
-    }
-    .alert-banner {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      background: #fff3e0;
-      border: 1px solid #ffe0b2;
-      border-left: 5px solid #f57c00;
-      padding: 1rem 1.25rem;
-      border-radius: 8px;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-    }
-    .alert-icon-box mat-icon {
-      color: #f57c00;
-      font-size: 32px;
-      width: 32px;
-      height: 32px;
-    }
-    .alert-content {
-      flex: 1;
-    }
-    .alert-content strong {
-      color: #b78103;
-      font-size: 1rem;
-      display: block;
-    }
-    .alert-content p {
-      margin: 2px 0 0;
-      color: #795548;
-      font-size: 0.85rem;
-    }
-    .content-card {
-      border-radius: 12px;
-      padding: 1.5rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-      background: white;
-    }
-    .toolbar {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-      flex-wrap: wrap;
-    }
-    .search-input {
-      min-width: 280px;
-      flex: 1;
-    }
-    .toggle-warn {
-      color: #c62828 !important;
-    }
-    .table-wrap {
-      overflow-x: auto;
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    .data-table th {
-      background: #f1f5f9;
-      color: #334155;
-      font-weight: 600;
-      padding: 10px 14px;
-      border-bottom: 2px solid #e2e8f0;
-    }
-    .data-table td {
-      padding: 10px 14px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #1e293b;
-    }
-    .row-alert {
-      background-color: #fffbf0;
-    }
-    .product-desc {
-      font-size: 0.78rem;
-      color: #64748b;
-    }
-    .stock-qty {
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-    .qty-zero {
-      color: #c62828;
-      background: #ffebee;
-    }
-    .qty-low {
-      color: #b78103;
-      background: #fff8e1;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 12px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-    .badge-ok {
-      background: #e8f5e9;
-      color: #2e7d32;
-    }
-    .badge-low {
-      background: #fff3e0;
-      color: #e65100;
-    }
-    .badge-out {
-      background: #ffebee;
-      color: #c62828;
-    }
-    .receive-btn {
-      font-size: 0.8rem;
-    }
-    .row-actions {
-      display: flex;
-      gap: 4px;
-      justify-content: center;
-      align-items: center;
-    }
-    .action-btn {
-      font-size: 0.8rem;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 1000;
-      padding: 1rem;
-    }
-    .modal-dialog-card {
-      max-width: 550px;
-      width: 100%;
-      border-radius: 12px;
-      padding: 1.5rem;
-      background: white;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 0.75rem;
-    }
-    .header-title-wrap {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-    .modal-title-icon {
-      font-size: 32px;
-      width: 32px;
-      height: 32px;
-    }
-    .modal-header h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #1e293b;
-    }
-    .modal-header p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: #64748b;
-    }
-    .modal-body {
-      padding: 1rem 0;
-    }
+    .alert-banner-box { justify-content: space-between; flex-wrap: wrap; }
+    .alert-content { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .product-desc { font-size: 0.78rem; color: var(--ims-text-muted); margin-top: 2px; }
+    .row-actions { display: flex; gap: 4px; justify-content: center; align-items: center; }
+    .header-title-wrap { display: flex; gap: 12px; align-items: center; }
     .stock-overview-box {
       display: flex;
       justify-content: space-around;
       align-items: center;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
+      background: var(--ims-surface-muted);
+      border: 1px solid var(--ims-border);
+      border-radius: var(--ims-radius-md);
       padding: 1rem;
       margin-bottom: 1.25rem;
     }
-    .stat-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .stat-label {
-      font-size: 0.75rem;
-      color: #64748b;
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-    .stat-val {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: #1e293b;
-    }
-    .new-balance {
-      color: #1a237e;
-    }
-    .stat-col-arrow mat-icon {
-      color: #94a3b8;
-    }
-    .text-green { color: #16a34a !important; }
-    .text-red { color: #dc2626 !important; }
-    .warning-banner {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #fee2e2;
-      color: #991b1b;
-      padding: 8px 12px;
-      border-radius: 6px;
-      margin-bottom: 1rem;
-      font-size: 0.85rem;
-    }
-    .form-group-field {
-      margin-bottom: 0.5rem;
-    }
-    .w-100 {
-      width: 100%;
-    }
-    .quick-reasons-wrap {
-      margin-bottom: 1rem;
-    }
-    .quick-reasons-label {
-      font-size: 0.8rem;
-      color: #64748b;
-      display: block;
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
-    .chips-list {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .stat-col { display: flex; flex-direction: column; align-items: center; }
+    .stat-label { font-size: 0.72rem; color: var(--ims-text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.04em; }
+    .stat-val { font-family: var(--ims-font-display); font-size: 1.35rem; font-weight: 700; color: var(--ims-navy-900); }
+    .new-balance { color: var(--ims-primary); }
+    .arrow-icon { color: #94a3b8; }
+    .text-green { color: var(--ims-success) !important; }
+    .text-red { color: var(--ims-danger) !important; }
+    .w-100 { width: 100%; }
+    .quick-reasons-wrap { margin: 0.75rem 0 1rem; }
+    .quick-reasons-label { font-size: 0.78rem; color: var(--ims-text-muted); display: block; margin-bottom: 6px; font-weight: 600; }
+    .chips-list { display: flex; gap: 6px; flex-wrap: wrap; }
     .reason-pill {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 4px 10px;
+      background: var(--ims-surface-muted);
+      border: 1px solid var(--ims-border-strong);
+      border-radius: 9999px;
+      padding: 4px 12px;
       font-size: 0.75rem;
-      color: #334155;
+      font-weight: 500;
+      color: var(--ims-navy-700);
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      transition: all 0.15s ease;
     }
-    .reason-pill:hover {
-      background: #e2e8f0;
-      border-color: #94a3b8;
-    }
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.75rem;
-      margin-top: 1rem;
-    }
-    .pagination-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 1rem;
-      color: #64748b;
-      font-size: 0.85rem;
-    }
-    .mb-3 {
-      margin-bottom: 0.75rem;
-    }
-    .text-center {
-      text-align: center;
-    }
-    .py-4 {
-      padding-top: 1.5rem;
-      padding-bottom: 1.5rem;
-    }
+    .reason-pill:hover { background: var(--ims-primary-soft); border-color: var(--ims-primary-border); color: var(--ims-primary); }
   `],
 })
 export class StockListingComponent implements OnInit {

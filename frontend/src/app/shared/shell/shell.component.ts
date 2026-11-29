@@ -1,6 +1,7 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatListModule } from '@angular/material/list';
@@ -58,17 +59,28 @@ const NAV_ITEMS: NavItem[] = [
   template: `
     <mat-sidenav-container class="sidenav-container">
       <!-- Sidebar -->
-      <mat-sidenav mode="side" opened class="sidenav" role="navigation">
+      <mat-sidenav
+        #drawer
+        [mode]="isMobile() ? 'over' : 'side'"
+        [opened]="!isMobile()"
+        class="sidenav"
+        role="navigation"
+      >
         <!-- Brand -->
         <div class="brand">
-          <mat-icon class="brand-icon">store</mat-icon>
-          <span class="brand-name">Retail IMS</span>
+          <div class="brand-mark">
+            <mat-icon>storefront</mat-icon>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Retail IMS</span>
+            <span class="brand-sub">Operations Suite</span>
+          </div>
         </div>
 
-        <mat-divider></mat-divider>
+        <div class="nav-section-label">Navigation</div>
 
         <!-- Navigation -->
-        <mat-nav-list>
+        <mat-nav-list class="nav-list">
           @for (item of visibleNavItems(); track item.route) {
             <a
               mat-list-item
@@ -76,6 +88,7 @@ const NAV_ITEMS: NavItem[] = [
               routerLinkActive="active-link"
               [matTooltip]="item.label"
               matTooltipPosition="right"
+              (click)="isMobile() && drawer.close()"
             >
               <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
               <span matListItemTitle>{{ item.label }}</span>
@@ -85,9 +98,10 @@ const NAV_ITEMS: NavItem[] = [
 
         <!-- Sidebar footer: user chip -->
         <div class="sidenav-footer">
-          <mat-divider></mat-divider>
           <div class="user-chip">
-            <mat-icon class="user-avatar-icon">account_circle</mat-icon>
+            <div class="user-avatar">
+              <mat-icon>person</mat-icon>
+            </div>
             <div class="user-info">
               <span class="user-name">{{ currentUser()?.fullName ?? currentUser()?.username }}</span>
               <span class="user-role">{{ roleLabel() }}</span>
@@ -97,28 +111,54 @@ const NAV_ITEMS: NavItem[] = [
       </mat-sidenav>
 
       <!-- Main content area -->
-      <mat-sidenav-content>
+      <mat-sidenav-content class="sidenav-content">
         <!-- Top toolbar -->
-        <mat-toolbar color="primary" class="top-toolbar">
-          <span class="toolbar-spacer"></span>
-
-          <!-- User menu -->
-          <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="User menu">
-            <mat-icon>account_circle</mat-icon>
-          </button>
-          <mat-menu #userMenu="matMenu">
-            <div class="menu-user-info">
-              <strong>{{ currentUser()?.fullName }}</strong>
-              <small>{{ currentUser()?.username }}</small>
-              <small class="role-badge">{{ roleLabel() }}</small>
+        <header class="top-toolbar no-print">
+          <div class="toolbar-left">
+            @if (isMobile()) {
+              <button mat-icon-button (click)="drawer.toggle()" aria-label="Toggle navigation menu">
+                <mat-icon>menu</mat-icon>
+              </button>
+            }
+            <div class="workspace-pill">
+              <span class="status-dot"></span>
+              <span>{{ roleLabel() }} Workspace</span>
             </div>
-            <mat-divider></mat-divider>
-            <button mat-menu-item (click)="logout()">
-              <mat-icon>logout</mat-icon>
-              <span>Sign Out</span>
+          </div>
+
+          <div class="toolbar-right">
+            <button mat-button [matMenuTriggerFor]="userMenu" class="user-menu-btn" aria-label="User menu">
+              <div class="toolbar-avatar">
+                <mat-icon>account_circle</mat-icon>
+              </div>
+              <span class="toolbar-username">{{ currentUser()?.fullName ?? currentUser()?.username }}</span>
+              <mat-icon class="chevron-icon">expand_more</mat-icon>
             </button>
-          </mat-menu>
-        </mat-toolbar>
+
+            <button
+              mat-stroked-button
+              class="logout-quick-btn"
+              (click)="logout()"
+              matTooltip="Sign Out"
+            >
+              <mat-icon>logout</mat-icon>
+              <span class="logout-label">Sign Out</span>
+            </button>
+
+            <mat-menu #userMenu="matMenu">
+              <div class="menu-user-info">
+                <strong>{{ currentUser()?.fullName }}</strong>
+                <small>&#64;{{ currentUser()?.username }}</small>
+                <span class="role-badge">{{ roleLabel() }}</span>
+              </div>
+              <mat-divider></mat-divider>
+              <button mat-menu-item (click)="logout()">
+                <mat-icon>logout</mat-icon>
+                <span>Sign Out</span>
+              </button>
+            </mat-menu>
+          </div>
+        </header>
 
         @if (loading()) {
           <mat-progress-bar mode="indeterminate" class="global-progress"></mat-progress-bar>
@@ -134,77 +174,146 @@ const NAV_ITEMS: NavItem[] = [
   styles: [`
     .sidenav-container {
       height: 100vh;
+      background: var(--ims-bg);
     }
 
     .sidenav {
-      width: 240px;
-      background: #1a237e;
-      color: white;
+      width: 256px;
+      background: var(--ims-navy-900);
+      color: #e2e8f0;
       display: flex;
       flex-direction: column;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 20px 16px;
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .brand-icon {
-      font-size: 28px;
-      height: 28px;
-      width: 28px;
-      color: #90caf9;
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--ims-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-mark mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
     }
 
     .brand-name {
-      font-size: 1.2rem;
+      font-family: var(--ims-font-display);
+      font-size: 1.05rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      color: white;
+      color: #ffffff;
+      letter-spacing: -0.01em;
     }
 
-    mat-nav-list {
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .nav-section-label {
+      padding: 16px 18px 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+    }
+
+    .nav-list {
       flex: 1;
-      padding-top: 8px;
+      padding: 4px 10px 12px;
+      overflow-y: auto;
     }
 
     a[mat-list-item] {
-      color: rgba(255,255,255,0.85);
-      border-radius: 0 24px 24px 0;
-      margin-right: 8px;
-      margin-bottom: 2px;
-      transition: background 0.2s;
+      color: #cbd5e1 !important;
+      border-radius: 8px !important;
+      margin-bottom: 3px;
+      height: 42px !important;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    a[mat-list-item] mat-icon {
+      color: #94a3b8 !important;
+      margin-right: 12px !important;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
     }
 
     a[mat-list-item]:hover {
-      background: rgba(255,255,255,0.1);
-      color: white;
+      background: rgba(255, 255, 255, 0.07) !important;
+      color: #ffffff !important;
+    }
+
+    a[mat-list-item]:hover mat-icon {
+      color: #e2e8f0 !important;
     }
 
     a[mat-list-item].active-link {
-      background: rgba(255,255,255,0.18);
-      color: white;
+      background: rgba(15, 118, 110, 0.28) !important;
+      color: #ffffff !important;
       font-weight: 600;
+      box-shadow: inset 3px 0 0 #14b8a6;
+    }
+
+    a[mat-list-item].active-link mat-icon {
+      color: #2dd4bf !important;
     }
 
     .sidenav-footer {
       margin-top: auto;
+      padding: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.15);
     }
 
     .user-chip {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 14px 16px;
+      padding: 4px;
     }
 
-    .user-avatar-icon {
-      font-size: 32px;
-      height: 32px;
-      width: 32px;
-      color: #90caf9;
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2dd4bf;
+      flex-shrink: 0;
+    }
+
+    .user-avatar mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
     }
 
     .user-info {
@@ -214,76 +323,176 @@ const NAV_ITEMS: NavItem[] = [
     }
 
     .user-name {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: white;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f8fafc;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .user-role {
-      font-size: 0.75rem;
-      color: rgba(255,255,255,0.6);
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .sidenav-content {
+      display: flex;
+      flex-direction: column;
+      background: var(--ims-bg);
     }
 
     .top-toolbar {
-      height: 56px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+      height: 60px;
+      background: var(--ims-surface);
+      border-bottom: 1px solid var(--ims-border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
-    .toolbar-spacer {
-      flex: 1;
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .workspace-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ims-surface-muted);
+      border: 1px solid var(--ims-border);
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ims-navy-700);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-menu-btn {
+      height: 38px;
+      padding: 0 10px !important;
+      color: var(--ims-navy-800) !important;
+    }
+
+    .user-menu-btn ::ng-deep .mdc-button__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-avatar {
+      display: inline-flex;
+      color: var(--ims-primary);
+    }
+
+    .toolbar-username {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .chevron-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: var(--ims-text-muted);
+    }
+
+    .logout-quick-btn {
+      height: 36px;
+      font-size: 0.825rem;
+      color: var(--ims-navy-700) !important;
     }
 
     .global-progress {
-      position: absolute;
-      top: 56px;
+      position: fixed;
+      top: 60px;
       left: 0;
       right: 0;
-      z-index: 10;
+      z-index: 30;
     }
 
     .main-content {
       padding: 24px;
-      background: #f8fafc;
-      min-height: calc(100vh - 56px);
-      box-sizing: border-box;
+      flex: 1;
+      min-height: calc(100vh - 60px);
     }
 
     .menu-user-info {
       display: flex;
       flex-direction: column;
       padding: 12px 16px;
-      gap: 2px;
-      min-width: 180px;
+      gap: 3px;
+      min-width: 190px;
     }
 
     .menu-user-info strong {
       font-size: 0.9rem;
+      color: var(--ims-navy-900);
     }
 
     .menu-user-info small {
       font-size: 0.78rem;
-      color: #64748b;
+      color: var(--ims-text-muted);
     }
 
     .role-badge {
       display: inline-block;
-      background: #e8eaf6;
-      color: #3949ab;
-      border-radius: 4px;
-      padding: 1px 6px;
+      align-self: flex-start;
+      background: var(--ims-primary-soft);
+      color: var(--ims-primary);
+      border: 1px solid var(--ims-primary-border);
+      border-radius: 9999px;
+      padding: 2px 8px;
       font-size: 0.72rem;
-      margin-top: 2px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .top-toolbar {
+        padding: 0 12px;
+      }
+      .toolbar-username, .logout-label {
+        display: none;
+      }
+      .main-content {
+        padding: 16px;
+      }
     }
   `],
 })
 export class ShellComponent {
   private readonly authService = inject(AuthService);
+  private readonly breakpointObserver = inject(BreakpointObserver);
 
   readonly currentUser = this.authService.currentUser;
   readonly loading = this.authService.loading;
+  readonly isMobile = signal(false);
+
+  constructor() {
+    this.breakpointObserver
+      .observe(['(max-width: 991px)'])
+      .subscribe((result) => this.isMobile.set(result.matches));
+  }
 
   readonly visibleNavItems = computed(() => {
     const role = this.authService.userRole();

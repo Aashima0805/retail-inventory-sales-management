@@ -28,384 +28,375 @@ import {
     MatChipsModule,
   ],
   template: `
-    <div class="dashboard-header">
-      <div>
-        <h1>Admin Dashboard</h1>
-        <p>Welcome back, <strong>{{ currentUser()?.fullName }}</strong>. Store overview and management controls.</p>
+    <div class="ims-page">
+      <div class="ims-header">
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p>Welcome back, <strong>{{ currentUser()?.fullName }}</strong>. Store overview and management controls.</p>
+        </div>
+        <div class="ims-header-actions">
+          <button mat-stroked-button routerLink="/admin/reports">
+            <mat-icon>bar_chart</mat-icon> Reports
+          </button>
+          <button mat-raised-button color="primary" routerLink="/admin/products">
+            <mat-icon>add_box</mat-icon> Manage Products
+          </button>
+        </div>
       </div>
-      <div class="header-actions">
-        <button mat-flat-button color="primary" routerLink="/admin/products">
-          <mat-icon>add_box</mat-icon> Manage Products
-        </button>
-      </div>
-    </div>
 
-    @if (loading()) {
-      <mat-progress-bar mode="indeterminate" class="mb-4"></mat-progress-bar>
-    }
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" class="mb-4"></mat-progress-bar>
+      }
 
-    <!-- KPI Metric Cards -->
-    <div class="kpi-grid">
-      <mat-card class="kpi-card sales-kpi">
-        <mat-card-content>
-          <div class="kpi-icon-wrap bg-blue">
+      <!-- KPI Metric Cards -->
+      <div class="ims-kpi-grid">
+        <div class="ims-kpi-card">
+          <div class="ims-kpi-icon teal">
             <mat-icon>payments</mat-icon>
           </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Total Revenue</span>
-            <span class="kpi-value">₹{{ (salesSummary()?.totalSalesAmount ?? 0) | number:'1.2-2' }}</span>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Total Revenue</span>
+            <span class="ims-kpi-value">₹{{ (salesSummary()?.totalSalesAmount ?? 0) | number:'1.2-2' }}</span>
           </div>
-        </mat-card-content>
-      </mat-card>
+        </div>
 
-      <mat-card class="kpi-card transactions-kpi">
-        <mat-card-content>
-          <div class="kpi-icon-wrap bg-green">
-            <mat-icon>receipt</mat-icon>
+        <div class="ims-kpi-card">
+          <div class="ims-kpi-icon blue">
+            <mat-icon>receipt_long</mat-icon>
           </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Total Sales</span>
-            <span class="kpi-value">{{ salesSummary()?.numberOfSales ?? 0 }}</span>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Total Sales</span>
+            <span class="ims-kpi-value">{{ salesSummary()?.numberOfSales ?? 0 }}</span>
           </div>
-        </mat-card-content>
-      </mat-card>
+        </div>
 
-      <mat-card class="kpi-card items-kpi">
-        <mat-card-content>
-          <div class="kpi-icon-wrap bg-purple">
+        <div class="ims-kpi-card">
+          <div class="ims-kpi-icon purple">
             <mat-icon>shopping_bag</mat-icon>
           </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Items Sold</span>
-            <span class="kpi-value">{{ salesSummary()?.totalItemsSold ?? 0 }}</span>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Items Sold</span>
+            <span class="ims-kpi-value">{{ salesSummary()?.totalItemsSold ?? 0 }}</span>
           </div>
-        </mat-card-content>
-      </mat-card>
+        </div>
 
-      <mat-card class="kpi-card alert-kpi">
-        <mat-card-content>
-          <div class="kpi-icon-wrap bg-amber">
-            <mat-icon>warning</mat-icon>
+        <div class="ims-kpi-card" [class.alert-active]="lowStockCount() > 0" routerLink="/admin/products" class="ims-kpi-card clickable">
+          <div class="ims-kpi-icon amber">
+            <mat-icon>warning_amber</mat-icon>
           </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Low Stock Items</span>
-            <span class="kpi-value text-amber">{{ lowStockCount() }}</span>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Low Stock Items</span>
+            <span class="ims-kpi-value" [class.warn]="lowStockCount() > 0">{{ lowStockCount() }}</span>
           </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
+        </div>
+      </div>
 
-    <!-- Quick Navigation Modules -->
-    <div class="section-title">
-      <h2>Management Modules</h2>
-    </div>
-    <div class="module-grid">
-      <mat-card class="module-card" routerLink="/admin/products">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">inventory_2</mat-icon>
-          <mat-card-title>Products & Categories</mat-card-title>
-          <mat-card-subtitle>Catalog, prices, categories & stock status</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
+      <!-- Quick Navigation Modules -->
+      <div class="ims-section-header">
+        <h2>Management Modules</h2>
+      </div>
+      <div class="module-grid">
+        <div class="module-tile" routerLink="/admin/products">
+          <div class="module-icon teal"><mat-icon>inventory_2</mat-icon></div>
+          <div class="module-body">
+            <h3>Products &amp; Categories</h3>
+            <p>Catalog, prices, categories &amp; stock status</p>
+          </div>
+          <mat-icon class="module-arrow">chevron_right</mat-icon>
+        </div>
 
-      <mat-card class="module-card" routerLink="/admin/suppliers">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">local_shipping</mat-icon>
-          <mat-card-title>Suppliers</mat-card-title>
-          <mat-card-subtitle>Vendor directory & contacts</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
+        <div class="module-tile" routerLink="/admin/suppliers">
+          <div class="module-icon blue"><mat-icon>local_shipping</mat-icon></div>
+          <div class="module-body">
+            <h3>Suppliers</h3>
+            <p>Vendor directory &amp; contacts</p>
+          </div>
+          <mat-icon class="module-arrow">chevron_right</mat-icon>
+        </div>
 
-      <mat-card class="module-card" routerLink="/admin/staff">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">people</mat-icon>
-          <mat-card-title>Staff Accounts</mat-card-title>
-          <mat-card-subtitle>Manage users, credentials & roles</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
+        <div class="module-tile" routerLink="/admin/staff">
+          <div class="module-icon purple"><mat-icon>people</mat-icon></div>
+          <div class="module-body">
+            <h3>Staff Accounts</h3>
+            <p>Manage users, credentials &amp; roles</p>
+          </div>
+          <mat-icon class="module-arrow">chevron_right</mat-icon>
+        </div>
 
-      <mat-card class="module-card" routerLink="/admin/reports">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">bar_chart</mat-icon>
-          <mat-card-title>Sales & Inventory Reports</mat-card-title>
-          <mat-card-subtitle>Revenue, top items & stock movement</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
+        <div class="module-tile" routerLink="/admin/reports">
+          <div class="module-icon green"><mat-icon>bar_chart</mat-icon></div>
+          <div class="module-body">
+            <h3>Sales &amp; Inventory Reports</h3>
+            <p>Revenue, top items &amp; stock movement</p>
+          </div>
+          <mat-icon class="module-arrow">chevron_right</mat-icon>
+        </div>
 
-      <mat-card class="module-card" routerLink="/admin/audit-logs">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">history</mat-icon>
-          <mat-card-title>Audit Logs</mat-card-title>
-          <mat-card-subtitle>System transactions & security audit trail</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
+        <div class="module-tile" routerLink="/admin/audit-logs">
+          <div class="module-icon slate"><mat-icon>history</mat-icon></div>
+          <div class="module-body">
+            <h3>Audit Logs</h3>
+            <p>System transactions &amp; security audit trail</p>
+          </div>
+          <mat-icon class="module-arrow">chevron_right</mat-icon>
+        </div>
 
-      <mat-card class="module-card" routerLink="/admin/stock-adjustment">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="warn">tune</mat-icon>
-          <mat-card-title>Stock Adjustment</mat-card-title>
-          <mat-card-subtitle>Correct inventory levels for damage, theft, or discrepancies</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
-    </div>
+        <div class="module-tile" routerLink="/admin/stock-adjustment">
+          <div class="module-icon amber"><mat-icon>tune</mat-icon></div>
+          <div class="module-body">
+            <h3>Stock Adjustment</h3>
+            <p>Correct inventory for damage, theft, or audits</p>
+          </div>
+          <mat-icon class="module-arrow">chevron_right</mat-icon>
+        </div>
+      </div>
 
-    <!-- Detailed Insights Grid -->
-    <div class="insights-grid">
-      <!-- Low Stock Warnings -->
-      <mat-card class="insight-card">
-        <mat-card-header>
-          <mat-icon mat-card-avatar class="text-amber">notification_important</mat-icon>
-          <mat-card-title>Low Stock Alerts</mat-card-title>
-          <mat-card-subtitle>Items below configured reorder level</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          @if (lowStockItems().length === 0) {
-            <p class="empty-state">All products are healthy above reorder thresholds.</p>
-          } @else {
-            <div class="table-container">
-              <table class="simple-table">
-                <thead>
-                  <tr>
-                    <th>SKU</th>
-                    <th>Product</th>
-                    <th>Current Stock</th>
-                    <th>Reorder Level</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (item of lowStockItems(); track item.productId) {
-                    <tr>
-                      <td><code>{{ item.sku }}</code></td>
-                      <td>{{ item.name }}</td>
-                      <td><span class="badge badge-danger">{{ item.currentStock }}</span></td>
-                      <td>{{ item.reorderLevel }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+      <!-- Detailed Insights Grid -->
+      <div class="insights-grid">
+        <!-- Low Stock Warnings -->
+        <mat-card class="ims-card">
+          <div class="insight-header">
+            <div class="insight-title">
+              <div class="ims-kpi-icon amber"><mat-icon>notification_important</mat-icon></div>
+              <div>
+                <h3>Low Stock Alerts</h3>
+                <p>Items below configured reorder level</p>
+              </div>
             </div>
-          }
-        </mat-card-content>
-      </mat-card>
-
-      <!-- Top Selling Products -->
-      <mat-card class="insight-card">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">star</mat-icon>
-          <mat-card-title>Top Selling Products</mat-card-title>
-          <mat-card-subtitle>Best-selling items by total volume</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          @if (topProducts().length === 0) {
-            <p class="empty-state">No sales activity recorded yet.</p>
-          } @else {
-            <div class="table-container">
-              <table class="simple-table">
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>SKU</th>
-                    <th style="text-align: right;">Quantity Sold</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (prod of topProducts(); track prod.productId) {
+            <a routerLink="/admin/products" class="ims-link">View Catalog</a>
+          </div>
+          <div class="insight-body">
+            @if (lowStockItems().length === 0) {
+              <div class="ims-empty">
+                <mat-icon>verified</mat-icon>
+                All products are healthy above reorder thresholds.
+              </div>
+            } @else {
+              <div class="ims-table-wrap">
+                <table class="ims-table">
+                  <thead>
                     <tr>
-                      <td><strong>{{ prod.productName }}</strong></td>
-                      <td><code>{{ prod.productSku }}</code></td>
-                      <td style="text-align: right;"><span class="badge badge-success">{{ prod.totalQuantitySold }}</span></td>
+                      <th>SKU</th>
+                      <th>Product</th>
+                      <th class="text-right">Stock</th>
+                      <th class="text-right">Reorder</th>
                     </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          }
-        </mat-card-content>
-      </mat-card>
+                  </thead>
+                  <tbody>
+                    @for (item of lowStockItems(); track item.productId) {
+                      <tr>
+                        <td><code>{{ item.sku }}</code></td>
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td class="text-right"><span class="ims-badge danger">{{ item.currentStock }}</span></td>
+                        <td class="text-right">{{ item.reorderLevel }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        </mat-card>
 
-      <!-- Recent Audit Log Activity -->
-      <mat-card class="insight-card span-full">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">schedule</mat-icon>
-          <mat-card-title>Recent Activity</mat-card-title>
-          <mat-card-subtitle>Latest operations recorded across the store</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          @if (recentLogs().length === 0) {
-            <p class="empty-state">No audit logs available.</p>
-          } @else {
-            <div class="table-container">
-              <table class="simple-table">
-                <thead>
-                  <tr>
-                    <th>Timestamp</th>
-                    <th>Event</th>
-                    <th>Entity</th>
-                    <th>Performed By</th>
-                    <th>Details</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (log of recentLogs(); track log.id) {
-                    <tr>
-                      <td>{{ log.timestamp | date:'short' }}</td>
-                      <td><span class="badge badge-info">{{ log.eventType }}</span></td>
-                      <td>{{ log.entityName }} #{{ log.entityId }}</td>
-                      <td>{{ log.performedByUsername ?? 'SYSTEM' }}</td>
-                      <td>{{ log.description }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+        <!-- Top Selling Products -->
+        <mat-card class="ims-card">
+          <div class="insight-header">
+            <div class="insight-title">
+              <div class="ims-kpi-icon teal"><mat-icon>trending_up</mat-icon></div>
+              <div>
+                <h3>Top Selling Products</h3>
+                <p>Best-selling items by total volume</p>
+              </div>
             </div>
-          }
-        </mat-card-content>
-      </mat-card>
+            <a routerLink="/admin/reports" class="ims-link">Full Report</a>
+          </div>
+          <div class="insight-body">
+            @if (topProducts().length === 0) {
+              <div class="ims-empty">
+                <mat-icon>insights</mat-icon>
+                No sales activity recorded yet.
+              </div>
+            } @else {
+              <div class="ims-table-wrap">
+                <table class="ims-table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>SKU</th>
+                      <th class="text-right">Qty Sold</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (prod of topProducts(); track prod.productId) {
+                      <tr>
+                        <td><strong>{{ prod.productName }}</strong></td>
+                        <td><code>{{ prod.productSku }}</code></td>
+                        <td class="text-right"><span class="ims-badge success">{{ prod.totalQuantitySold }}</span></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        </mat-card>
+
+        <!-- Recent Audit Log Activity -->
+        <mat-card class="ims-card span-full">
+          <div class="insight-header">
+            <div class="insight-title">
+              <div class="ims-kpi-icon slate"><mat-icon>schedule</mat-icon></div>
+              <div>
+                <h3>Recent Activity</h3>
+                <p>Latest operations recorded across the store</p>
+              </div>
+            </div>
+            <a routerLink="/admin/audit-logs" class="ims-link">Audit Trail</a>
+          </div>
+          <div class="insight-body">
+            @if (recentLogs().length === 0) {
+              <div class="ims-empty">
+                <mat-icon>history</mat-icon>
+                No audit logs available.
+              </div>
+            } @else {
+              <div class="ims-table-wrap">
+                <table class="ims-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Event</th>
+                      <th>Entity</th>
+                      <th>Performed By</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (log of recentLogs(); track log.id) {
+                      <tr>
+                        <td class="nowrap">{{ log.timestamp | date:'short' }}</td>
+                        <td><span class="ims-badge info">{{ log.eventType }}</span></td>
+                        <td>{{ log.entityName }} #{{ log.entityId }}</td>
+                        <td><strong>{{ log.performedByUsername ?? 'SYSTEM' }}</strong></td>
+                        <td class="details-cell">{{ log.description }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        </mat-card>
+      </div>
     </div>
   `,
   styles: [`
-    .dashboard-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .dashboard-header h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: #1a237e;
-    }
-    .dashboard-header p {
-      color: #475569;
-      margin: 0;
-    }
-    .mb-4 {
-      margin-bottom: 1.5rem;
-    }
-    .kpi-grid {
+    .module-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2rem;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.875rem;
+      margin-bottom: 1.75rem;
     }
-    .kpi-card {
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .kpi-card mat-card-content {
+    .module-tile {
+      background: var(--ims-surface);
+      border: 1px solid var(--ims-border);
+      border-radius: var(--ims-radius-md);
+      padding: 1rem 1.125rem;
       display: flex;
       align-items: center;
-      gap: 1rem;
-      padding: 1.25rem !important;
+      gap: 0.875rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .kpi-icon-wrap {
-      width: 48px;
-      height: 48px;
+    .module-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--ims-shadow-md);
+      border-color: var(--ims-primary-border);
+    }
+    .module-icon {
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
-    .kpi-icon-wrap mat-icon {
-      color: white;
-      font-size: 24px;
-      width: 24px;
-      height: 24px;
+    .module-icon.teal { background: var(--ims-primary-soft); color: var(--ims-primary); }
+    .module-icon.blue { background: #eff6ff; color: #1d4ed8; }
+    .module-icon.purple { background: #f5f3ff; color: #6d28d9; }
+    .module-icon.green { background: var(--ims-success-soft); color: var(--ims-success); }
+    .module-icon.slate { background: #f1f5f9; color: #475569; }
+    .module-icon.amber { background: var(--ims-warning-soft); color: var(--ims-warning); }
+    .module-body {
+      flex: 1;
+      min-width: 0;
     }
-    .bg-blue { background: #2563eb; }
-    .bg-green { background: #16a34a; }
-    .bg-purple { background: #7c3aed; }
-    .bg-amber { background: #ea580c; }
-    .text-amber { color: #ea580c; }
-    .kpi-info {
-      display: flex;
-      flex-direction: column;
-    }
-    .kpi-label {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #64748b;
-      font-weight: 600;
-    }
-    .kpi-value {
-      font-size: 1.5rem;
+    .module-body h3 {
+      margin: 0 0 2px;
+      font-size: 0.95rem;
       font-weight: 700;
-      color: #0f172a;
+      color: var(--ims-navy-900);
     }
-    .section-title h2 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: #1e293b;
-      margin: 0 0 1rem;
+    .module-body p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--ims-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .module-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-    .module-card {
-      border-radius: 10px;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-    }
-    .module-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    .module-arrow {
+      color: #94a3b8;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
     }
     .insights-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 1.25rem;
     }
     .span-full {
       grid-column: 1 / -1;
     }
-    .insight-card {
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    .insight-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--ims-border);
+      gap: 1rem;
     }
-    .table-container {
-      overflow-x: auto;
+    .insight-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
     }
-    .simple-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-      margin-top: 0.5rem;
+    .insight-title h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
     }
-    .simple-table th {
-      text-align: left;
-      padding: 8px 10px;
-      background: #f1f5f9;
-      color: #475569;
-      font-weight: 600;
+    .insight-title p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--ims-text-muted);
     }
-    .simple-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #1e293b;
+    .insight-body {
+      padding: 1rem 1.25rem;
     }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 9999px;
-      font-size: 0.75rem;
-      font-weight: 600;
+    .nowrap {
+      white-space: nowrap;
     }
-    .badge-danger { background: #fee2e2; color: #dc2626; }
-    .badge-success { background: #dcfce7; color: #16a34a; }
-    .badge-info { background: #e0e7ff; color: #4338ca; }
-    .empty-state {
-      color: #64748b;
-      font-size: 0.9rem;
-      font-style: italic;
-      padding: 1rem 0;
+    .details-cell {
+      color: var(--ims-text-secondary);
+      max-width: 420px;
+    }
+    @media (max-width: 600px) {
+      .insights-grid {
+        grid-template-columns: 1fr;
+      }
     }
   `],
 })

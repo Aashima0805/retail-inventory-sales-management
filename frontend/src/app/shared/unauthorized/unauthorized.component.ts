@@ -12,23 +12,19 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="unauthorized-container">
       <mat-card class="unauthorized-card">
-        <mat-card-header>
-          <div class="icon-circle">
-            <mat-icon>gpp_bad</mat-icon>
-          </div>
-          <mat-card-title>Access Denied</mat-card-title>
-          <mat-card-subtitle>403 - Forbidden</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <p>You do not have permission to access the requested page or feature.</p>
-          <p>Please contact your system administrator if you believe this is in error.</p>
-        </mat-card-content>
-        <mat-card-actions align="end">
+        <div class="icon-circle">
+          <mat-icon>gpp_bad</mat-icon>
+        </div>
+        <h1>Access Denied</h1>
+        <span class="ims-badge danger mb-3">403 &mdash; Forbidden</span>
+        <p>You do not have permission to access the requested page or feature.</p>
+        <p class="sub-note">Please contact your system administrator if you believe this is in error.</p>
+        <div class="card-actions">
           <button mat-raised-button color="primary" (click)="goToDashboard()">
             <mat-icon>dashboard</mat-icon>
             <span>Back to Dashboard</span>
           </button>
-        </mat-card-actions>
+        </div>
       </mat-card>
     </div>
   `,
@@ -37,50 +33,50 @@ import { AuthService } from '../../core/services/auth.service';
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 60vh;
+      min-height: 65vh;
       padding: 1.5rem;
     }
     .unauthorized-card {
-      max-width: 480px;
+      max-width: 440px;
       width: 100%;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-      padding: 1.5rem;
+      padding: 2rem !important;
+      text-align: center;
     }
     .icon-circle {
-      background: #fee2e2;
-      color: #dc2626;
-      border-radius: 50%;
+      background: var(--ims-danger-soft);
+      color: var(--ims-danger);
+      border: 1px solid var(--ims-danger-border);
+      border-radius: 14px;
       width: 56px;
       height: 56px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 1rem;
     }
     .icon-circle mat-icon {
-      font-size: 32px;
-      width: 32px;
-      height: 32px;
+      font-size: 30px;
+      width: 30px;
+      height: 30px;
     }
-    mat-card-title {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: #1e293b;
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.4rem;
+      font-weight: 700;
     }
-    mat-card-content {
-      margin-top: 1rem;
-      color: #64748b;
-      font-size: 0.95rem;
+    p {
+      margin: 0 0 0.5rem;
+      color: var(--ims-text-secondary);
+      font-size: 0.925rem;
     }
-    mat-card-actions {
-      margin-top: 1.5rem;
-      padding: 0;
+    .sub-note {
+      color: var(--ims-text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
     }
-    button {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
+    .card-actions {
+      display: flex;
+      justify-content: center;
     }
   `],
 })

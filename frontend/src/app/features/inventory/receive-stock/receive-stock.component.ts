@@ -36,13 +36,13 @@ interface ReceiptDraftItem {
     MatDividerModule,
   ],
   template: `
-    <div class="page-container">
-      <div class="header-section">
+    <div class="ims-page-narrow">
+      <div class="ims-header">
         <div>
           <h1>Receive Incoming Stock</h1>
           <p>Record shipment deliveries from suppliers and automatically update inventory balances.</p>
         </div>
-        <div class="header-actions">
+        <div class="ims-header-actions">
           <button mat-stroked-button routerLink="/inventory/receipts">
             <mat-icon>history</mat-icon> Receipt History
           </button>
@@ -54,17 +54,17 @@ interface ReceiptDraftItem {
       }
 
       @if (errorMessage()) {
-        <div class="feedback-banner error">
-          <mat-icon>error</mat-icon>
+        <div class="ims-banner error">
+          <mat-icon>error_outline</mat-icon>
           <span>{{ errorMessage() }}</span>
         </div>
       }
 
       <!-- RECEIPT ENTRY FORM -->
-      <mat-card class="form-card">
+      <mat-card class="ims-card ims-card-pad">
         <form (ngSubmit)="submitReceipt()">
           <!-- Supplier Selection & General Details -->
-          <div class="form-row">
+          <div class="ims-form-row">
             <mat-form-field appearance="outline" class="flex-2">
               <mat-label>Supplier *</mat-label>
               <mat-select [(ngModel)]="selectedSupplierId" name="supplierId" required>
@@ -107,15 +107,15 @@ interface ReceiptDraftItem {
             </button>
           </div>
 
-          <div class="items-table-wrap">
-            <table class="items-table">
+          <div class="ims-table-wrap mb-3">
+            <table class="ims-table items-table">
               <thead>
                 <tr>
                   <th style="width: 40%;">Product *</th>
-                  <th style="width: 20%; text-align: right;">Quantity Received *</th>
-                  <th style="width: 20%; text-align: right;">Unit Cost (₹) *</th>
-                  <th style="width: 15%; text-align: right;">Line Total</th>
-                  <th style="width: 5%; text-align: center;"></th>
+                  <th class="text-right" style="width: 20%;">Quantity Received *</th>
+                  <th class="text-right" style="width: 20%;">Unit Cost (₹) *</th>
+                  <th class="text-right" style="width: 15%;">Line Total</th>
+                  <th class="text-center" style="width: 5%;"></th>
                 </tr>
               </thead>
               <tbody>
@@ -127,7 +127,7 @@ interface ReceiptDraftItem {
                           <mat-option [value]="null">Select product</mat-option>
                           @for (p of products(); track p.id) {
                             <mat-option [value]="p.id">
-                              {{ p.name }} ({{ p.sku }}) — Current: {{ p.currentStock }}
+                              {{ p.name }} ({{ p.sku }}) &mdash; Current: {{ p.currentStock }}
                             </mat-option>
                           }
                         </mat-select>
@@ -158,10 +158,10 @@ interface ReceiptDraftItem {
                         />
                       </mat-form-field>
                     </td>
-                    <td style="text-align: right; vertical-align: middle; font-weight: 600;">
-                      ₹{{ (item.quantityReceived * item.unitCost) | number:'1.2-2' }}
+                    <td class="text-right">
+                      <strong>₹{{ (item.quantityReceived * item.unitCost) | number:'1.2-2' }}</strong>
                     </td>
-                    <td style="text-align: center; vertical-align: middle;">
+                    <td class="text-center">
                       <button
                         type="button"
                         mat-icon-button
@@ -183,21 +183,21 @@ interface ReceiptDraftItem {
           <div class="summary-and-actions">
             <div class="totals-box">
               <div class="totals-row">
-                <span>Total Items:</span>
+                <span>Total Items</span>
                 <strong>{{ items.length }}</strong>
               </div>
               <div class="totals-row">
-                <span>Total Quantity:</span>
+                <span>Total Quantity</span>
                 <strong>{{ calculateTotalQuantity() }}</strong>
               </div>
               <div class="totals-row total-amount">
-                <span>Total Value:</span>
+                <span>Total Value</span>
                 <strong>₹{{ calculateTotalCost() | number:'1.2-2' }}</strong>
               </div>
             </div>
 
             <div class="actions-row">
-              <button type="button" mat-button routerLink="/inventory/dashboard">Cancel</button>
+              <button type="button" mat-stroked-button routerLink="/inventory/dashboard">Cancel</button>
               <button
                 type="submit"
                 mat-raised-button
@@ -205,7 +205,7 @@ interface ReceiptDraftItem {
                 [disabled]="submitting() || !isFormValid()"
                 class="submit-btn"
               >
-                <mat-icon>check_circle</mat-icon> Confirm & Receive Stock
+                <mat-icon>check_circle</mat-icon> Confirm &amp; Receive Stock
               </button>
             </div>
           </div>
@@ -214,338 +214,142 @@ interface ReceiptDraftItem {
 
       <!-- RECEIPT CONFIRMATION MODAL -->
       @if (confirmedReceipt(); as receipt) {
-        <div class="modal-backdrop">
-          <mat-card class="confirmation-dialog">
-            <div class="dialog-header">
-              <div class="success-icon-box">
-                <mat-icon>check_circle</mat-icon>
+        <div class="ims-modal-backdrop">
+          <div class="ims-modal lg">
+            <div class="ims-modal-header">
+              <div class="dialog-header">
+                <div class="ims-kpi-icon green"><mat-icon>check_circle</mat-icon></div>
+                <div>
+                  <h2>Stock Receipt Confirmed</h2>
+                  <p>Shipment successfully recorded and product stock levels updated.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="receipt-highlight">
+              <span class="ref-label">Generated Receipt Number</span>
+              <span class="ref-number">{{ receipt.receiptReference }}</span>
+            </div>
+
+            <div class="detail-grid">
+              <div>
+                <span class="detail-label">Supplier</span>
+                <strong>{{ receipt.supplierName }}</strong>
               </div>
               <div>
-                <h2>Stock Receipt Confirmed</h2>
-                <p>Shipment successfully recorded and product stock levels updated.</p>
+                <span class="detail-label">Received Date</span>
+                <strong>{{ receipt.receivedDate | date:'medium' }}</strong>
               </div>
+              <div>
+                <span class="detail-label">Received By</span>
+                <strong>{{ receipt.receivedByUsername }}</strong>
+              </div>
+              <div>
+                <span class="detail-label">Total Quantity</span>
+                <strong>{{ receipt.totalQuantityReceived }} units</strong>
+              </div>
+              @if (receipt.notes) {
+                <div class="grid-span-2">
+                  <span class="detail-label">Notes</span>
+                  <span>{{ receipt.notes }}</span>
+                </div>
+              }
             </div>
 
-            <mat-divider></mat-divider>
-
-            <div class="receipt-details">
-              <div class="receipt-highlight">
-                <span class="ref-label">Generated Receipt Number</span>
-                <span class="ref-number">{{ receipt.receiptReference }}</span>
-              </div>
-
-              <div class="detail-grid">
-                <div>
-                  <span class="detail-label">Supplier:</span>
-                  <strong>{{ receipt.supplierName }}</strong>
-                </div>
-                <div>
-                  <span class="detail-label">Received Date:</span>
-                  <strong>{{ receipt.receivedDate | date:'medium' }}</strong>
-                </div>
-                <div>
-                  <span class="detail-label">Received By:</span>
-                  <strong>{{ receipt.receivedByUsername }}</strong>
-                </div>
-                <div>
-                  <span class="detail-label">Total Quantity:</span>
-                  <strong>{{ receipt.totalQuantityReceived }} units</strong>
-                </div>
-                @if (receipt.notes) {
-                  <div class="grid-span-2">
-                    <span class="detail-label">Notes:</span>
-                    <span>{{ receipt.notes }}</span>
-                  </div>
-                }
-              </div>
-
-              <div class="items-summary-wrap">
-                <h4>Received Line Items:</h4>
-                <table class="receipt-items-table">
-                  <thead>
+            <h4 class="sub-heading">Received Line Items</h4>
+            <div class="ims-table-wrap">
+              <table class="ims-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th class="text-right">Quantity</th>
+                    <th class="text-right">Unit Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of receipt.items; track item.id) {
                     <tr>
-                      <th>Product</th>
-                      <th>SKU</th>
-                      <th style="text-align: right;">Quantity</th>
-                      <th style="text-align: right;">Unit Cost</th>
+                      <td><strong>{{ item.productName }}</strong></td>
+                      <td><code>{{ item.productSku }}</code></td>
+                      <td class="text-right"><strong>+{{ item.quantityReceived }}</strong></td>
+                      <td class="text-right">₹{{ item.unitCost | number:'1.2-2' }}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of receipt.items; track item.id) {
-                      <tr>
-                        <td>{{ item.productName }}</td>
-                        <td><code>{{ item.productSku }}</code></td>
-                        <td style="text-align: right; font-weight: 600;">+{{ item.quantityReceived }}</td>
-                        <td style="text-align: right;">₹{{ item.unitCost | number:'1.2-2' }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
+                  }
+                </tbody>
+              </table>
             </div>
 
-            <mat-divider></mat-divider>
-
-            <div class="dialog-footer">
+            <div class="ims-modal-footer">
               <button mat-stroked-button (click)="closeConfirmationAndReset()">
                 <mat-icon>add_box</mat-icon> Receive Another Delivery
               </button>
-              <button mat-flat-button color="primary" routerLink="/inventory/receipts">
+              <button mat-raised-button color="primary" routerLink="/inventory/receipts">
                 <mat-icon>receipt_long</mat-icon> View Receipt History
               </button>
             </div>
-          </mat-card>
+          </div>
         </div>
       }
     </div>
   `,
   styles: [`
-    .page-container {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-    .header-section {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .header-section h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.75rem;
-      font-weight: 600;
-      color: #1a237e;
-    }
-    .header-section p {
-      color: #475569;
-      margin: 0;
-    }
-    .form-card {
-      border-radius: 12px;
-      padding: 1.75rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-      background: white;
-    }
-    .form-row {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-    .flex-2 {
-      flex: 2;
-      min-width: 260px;
-    }
-    .flex-3 {
-      flex: 3;
-      min-width: 280px;
-    }
-    .items-section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 1rem 0 0.75rem;
-    }
-    .items-section-header h3 {
-      margin: 0;
-      font-size: 1.1rem;
-      color: #1e293b;
-    }
-    .items-table-wrap {
-      overflow-x: auto;
-      margin-bottom: 1.5rem;
-    }
-    .items-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    .items-table th {
-      background: #f8fafc;
-      color: #475569;
-      font-weight: 600;
-      padding: 8px 10px;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 0.85rem;
-    }
-    .items-table td {
-      padding: 6px 10px;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .w-100 {
-      width: 100%;
-    }
-    .text-right-input input {
-      text-align: right;
-    }
+    .flex-1 { flex: 1 !important; min-width: 170px; }
+    .flex-2 { flex: 2 !important; min-width: 240px; }
+    .flex-3 { flex: 3 !important; min-width: 260px; }
+    .my-3 { margin: 1rem 0; }
+    .w-100 { width: 100%; }
+    .text-right-input input { text-align: right; }
+    .items-section-header { display: flex; justify-content: space-between; align-items: center; margin: 0.75rem 0; }
+    .items-section-header h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .items-table td { padding: 8px 10px; }
     .summary-and-actions {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       flex-wrap: wrap;
       gap: 1.5rem;
-      margin-top: 1.5rem;
+      margin-top: 1.25rem;
       padding-top: 1rem;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid var(--ims-border);
     }
     .totals-box {
-      background: #f8fafc;
+      background: var(--ims-surface-muted);
+      border: 1px solid var(--ims-border);
       padding: 1rem 1.25rem;
-      border-radius: 8px;
-      min-width: 240px;
+      border-radius: var(--ims-radius-md);
+      min-width: 250px;
     }
-    .totals-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 4px;
-      font-size: 0.9rem;
-      color: #475569;
-    }
-    .total-amount {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #1a237e;
-      border-top: 1px dashed #cbd5e1;
-      padding-top: 6px;
-      margin-top: 6px;
-    }
-    .actions-row {
-      display: flex;
-      gap: 1rem;
-    }
-    .submit-btn {
-      padding: 0 1.5rem;
-    }
-    .feedback-banner {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 6px;
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
-    }
-    .feedback-banner.error {
-      background: #ffebee;
-      color: #c62828;
-    }
-    .my-3 {
-      margin: 1rem 0;
-    }
-    .mb-3 {
-      margin-bottom: 0.75rem;
-    }
-
-    /* MODAL */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 1000;
-      padding: 1rem;
-    }
-    .confirmation-dialog {
-      max-width: 650px;
-      width: 100%;
-      border-radius: 12px;
-      padding: 1.5rem;
-      background: white;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .dialog-header {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-    .success-icon-box mat-icon {
-      font-size: 44px;
-      width: 44px;
-      height: 44px;
-      color: #2e7d32;
-    }
-    .dialog-header h2 {
-      margin: 0;
-      font-size: 1.35rem;
-      color: #1e293b;
-    }
-    .dialog-header p {
-      margin: 2px 0 0;
-      color: #64748b;
-      font-size: 0.85rem;
-    }
-    .receipt-details {
-      padding: 1.25rem 0;
-    }
+    .totals-row { display: flex; justify-content: space-between; gap: 1.5rem; margin-bottom: 5px; font-size: 0.875rem; color: var(--ims-text-secondary); }
+    .total-amount { font-size: 1.05rem; font-weight: 700; color: var(--ims-primary); border-top: 1px dashed var(--ims-border-strong); padding-top: 8px; margin-top: 8px; margin-bottom: 0; }
+    .actions-row { display: flex; gap: 0.75rem; align-items: center; }
+    .submit-btn { height: 44px; padding: 0 1.25rem !important; }
+    .dialog-header { display: flex; align-items: center; gap: 0.875rem; }
     .receipt-highlight {
-      background: #e8eaf6;
-      border: 1px solid #c5cae9;
-      border-radius: 8px;
+      background: var(--ims-primary-soft);
+      border: 1px solid var(--ims-primary-border);
+      border-radius: var(--ims-radius-md);
       padding: 1rem;
       text-align: center;
       margin-bottom: 1.25rem;
     }
-    .ref-label {
-      display: block;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #3949ab;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .ref-number {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #1a237e;
-      letter-spacing: 1px;
-      font-family: monospace;
-    }
+    .ref-label { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ims-primary); font-weight: 700; margin-bottom: 4px; }
+    .ref-number { font-size: 1.35rem; font-weight: 700; color: var(--ims-navy-900); font-family: var(--ims-font-mono); }
     .detail-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.75rem 1rem;
-      font-size: 0.9rem;
+      font-size: 0.875rem;
       margin-bottom: 1.25rem;
+      background: var(--ims-surface-muted);
+      border: 1px solid var(--ims-border);
+      border-radius: var(--ims-radius-md);
+      padding: 1rem;
     }
-    .grid-span-2 {
-      grid-column: span 2;
-    }
-    .detail-label {
-      color: #64748b;
-      margin-right: 6px;
-    }
-    .items-summary-wrap h4 {
-      margin: 0 0 0.5rem;
-      font-size: 0.95rem;
-      color: #334155;
-    }
-    .receipt-items-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-    .receipt-items-table th {
-      background: #f1f5f9;
-      color: #475569;
-      padding: 6px 8px;
-      border-bottom: 1px solid #cbd5e1;
-    }
-    .receipt-items-table td {
-      padding: 6px 8px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .dialog-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 1rem;
-      margin-top: 1rem;
-    }
+    .detail-grid > div { display: flex; flex-direction: column; gap: 2px; }
+    .grid-span-2 { grid-column: span 2; }
+    .detail-label { font-size: 0.72rem; text-transform: uppercase; font-weight: 600; color: var(--ims-text-muted); }
+    .sub-heading { margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 700; }
   `],
 })
 export class ReceiveStockComponent implements OnInit {

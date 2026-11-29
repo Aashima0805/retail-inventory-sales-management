@@ -23,187 +23,185 @@ import { Product, StockReceiptResponse } from '../../../core/models/admin.models
     MatDividerModule,
   ],
   template: `
-    <div class="dashboard-header">
-      <div>
-        <h1>Inventory Dashboard</h1>
-        <p>Welcome, <strong>{{ currentUser()?.fullName ?? currentUser()?.username }}</strong>. Manage stock levels, alerts and incoming shipments.</p>
+    <div class="ims-page">
+      <div class="ims-header">
+        <div>
+          <h1>Inventory Dashboard</h1>
+          <p>Welcome, <strong>{{ currentUser()?.fullName ?? currentUser()?.username }}</strong>. Manage stock levels, alerts and incoming shipments.</p>
+        </div>
+        <div class="ims-header-actions">
+          <button mat-raised-button color="primary" routerLink="/inventory/receive">
+            <mat-icon>move_to_inbox</mat-icon> Receive Stock
+          </button>
+        </div>
       </div>
-      <div class="header-actions">
-        <button mat-raised-button color="accent" routerLink="/inventory/receive">
-          <mat-icon>move_to_inbox</mat-icon> Receive Stock
-        </button>
-      </div>
-    </div>
 
-    @if (loading()) {
-      <mat-progress-bar mode="indeterminate" class="mb-4"></mat-progress-bar>
-    }
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" class="mb-4"></mat-progress-bar>
+      }
 
-    <!-- KPI Metric Cards -->
-    <div class="kpi-grid">
-      <mat-card class="kpi-card" routerLink="/inventory/stock">
-        <mat-card-content>
-          <div class="kpi-icon-wrap bg-blue">
+      <!-- KPI Metric Cards -->
+      <div class="ims-kpi-grid">
+        <div class="ims-kpi-card clickable" routerLink="/inventory/stock">
+          <div class="ims-kpi-icon blue">
             <mat-icon>inventory_2</mat-icon>
           </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Total Products</span>
-            <span class="kpi-value">{{ totalProducts() }}</span>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Total Products</span>
+            <span class="ims-kpi-value">{{ totalProducts() }}</span>
           </div>
-        </mat-card-content>
-      </mat-card>
-
-      <mat-card class="kpi-card" [class.kpi-alert]="lowStockCount() > 0" routerLink="/inventory/stock">
-        <mat-card-content>
-          <div class="kpi-icon-wrap" [class.bg-orange]="lowStockCount() > 0" [class.bg-gray]="lowStockCount() === 0">
-            <mat-icon>warning</mat-icon>
-          </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Low Stock Alerts</span>
-            <span class="kpi-value" [class.text-warn]="lowStockCount() > 0">{{ lowStockCount() }}</span>
-          </div>
-        </mat-card-content>
-      </mat-card>
-
-      <mat-card class="kpi-card" routerLink="/inventory/receipts">
-        <mat-card-content>
-          <div class="kpi-icon-wrap bg-green">
-            <mat-icon>local_shipping</mat-icon>
-          </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Recent Receipts</span>
-            <span class="kpi-value">{{ totalReceipts() }}</span>
-          </div>
-        </mat-card-content>
-      </mat-card>
-
-      <mat-card class="kpi-card">
-        <mat-card-content>
-          <div class="kpi-icon-wrap bg-purple">
-            <mat-icon>storefront</mat-icon>
-          </div>
-          <div class="kpi-info">
-            <span class="kpi-label">Active Suppliers</span>
-            <span class="kpi-value">{{ totalSuppliers() }}</span>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-
-    <!-- Low Stock Alert Banner / Panel -->
-    @if (lowStockCount() > 0) {
-      <div class="alert-section">
-        <div class="section-header-row">
-          <div class="alert-title">
-            <mat-icon class="warn-icon">error_outline</mat-icon>
-            <h2>Low Stock Items Needing Reorder ({{ lowStockCount() }})</h2>
-          </div>
-          <a routerLink="/inventory/stock" class="view-all-link">View All Alerts →</a>
         </div>
 
-        <mat-card class="table-card">
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Product Name</th>
-                  <th>SKU</th>
-                  <th style="text-align: right;">Current Stock</th>
-                  <th style="text-align: right;">Reorder Level</th>
-                  <th style="text-align: center;">Status</th>
-                  <th style="text-align: center; width: 130px;">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (prod of lowStockProducts().slice(0, 5); track prod.id) {
-                  <tr>
-                    <td><strong>{{ prod.name }}</strong></td>
-                    <td><code>{{ prod.sku }}</code></td>
-                    <td style="text-align: right;">
-                      <span class="stock-num" [class.zero]="prod.currentStock === 0">{{ prod.currentStock }}</span>
-                    </td>
-                    <td style="text-align: right;">{{ prod.reorderLevel }}</td>
-                    <td style="text-align: center;">
-                      @if (prod.currentStock === 0) {
-                        <span class="badge badge-out">Out of Stock</span>
-                      } @else {
-                        <span class="badge badge-low">Low Stock</span>
-                      }
-                    </td>
-                    <td style="text-align: center;">
-                      <button
-                        mat-button
-                        color="primary"
-                        routerLink="/inventory/receive"
-                        [queryParams]="{ productId: prod.id }"
-                        class="reorder-btn"
-                      >
-                        <mat-icon>add_circle</mat-icon> Receive Stock
-                      </button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+        <div class="ims-kpi-card clickable" [class.alert-active]="lowStockCount() > 0" routerLink="/inventory/stock">
+          <div class="ims-kpi-icon" [class.amber]="lowStockCount() > 0" [class.slate]="lowStockCount() === 0">
+            <mat-icon>warning_amber</mat-icon>
           </div>
-        </mat-card>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Low Stock Alerts</span>
+            <span class="ims-kpi-value" [class.warn]="lowStockCount() > 0">{{ lowStockCount() }}</span>
+          </div>
+        </div>
+
+        <div class="ims-kpi-card clickable" routerLink="/inventory/receipts">
+          <div class="ims-kpi-icon green">
+            <mat-icon>local_shipping</mat-icon>
+          </div>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Recent Receipts</span>
+            <span class="ims-kpi-value">{{ totalReceipts() }}</span>
+          </div>
+        </div>
+
+        <div class="ims-kpi-card">
+          <div class="ims-kpi-icon purple">
+            <mat-icon>storefront</mat-icon>
+          </div>
+          <div class="ims-kpi-body">
+            <span class="ims-kpi-label">Active Suppliers</span>
+            <span class="ims-kpi-value">{{ totalSuppliers() }}</span>
+          </div>
+        </div>
       </div>
-    }
 
-    <!-- Quick Action Navigation Modules -->
-    <div class="section-title">
-      <h2>Quick Actions</h2>
-    </div>
-    <div class="actions-grid">
-      <mat-card class="action-card highlight" routerLink="/inventory/receive">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">move_to_inbox</mat-icon>
-          <mat-card-title>Receive Incoming Stock</mat-card-title>
-          <mat-card-subtitle>Record supplier shipments, PO deliveries and generate receipt vouchers</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
+      <!-- Low Stock Alert Banner / Panel -->
+      @if (lowStockCount() > 0) {
+        <div class="mb-4">
+          <div class="ims-section-header">
+            <h2><mat-icon class="warn-icon">error_outline</mat-icon> Low Stock Items Needing Reorder ({{ lowStockCount() }})</h2>
+            <a routerLink="/inventory/stock" class="ims-link">View All Alerts &rarr;</a>
+          </div>
 
-      <mat-card class="action-card" routerLink="/inventory/stock">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">inventory_2</mat-icon>
-          <mat-card-title>Stock Levels & Alerts</mat-card-title>
-          <mat-card-subtitle>Browse catalog balances, filter low stock items and review thresholds</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
+          <mat-card class="ims-card ims-card-pad">
+            <div class="ims-table-wrap">
+              <table class="ims-table">
+                <thead>
+                  <tr>
+                    <th>Product Name</th>
+                    <th>SKU</th>
+                    <th class="text-right">Current Stock</th>
+                    <th class="text-right">Reorder Level</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center" style="width: 150px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (prod of lowStockProducts().slice(0, 5); track prod.id) {
+                    <tr class="alert-row">
+                      <td><strong>{{ prod.name }}</strong></td>
+                      <td><code>{{ prod.sku }}</code></td>
+                      <td class="text-right">
+                        <span class="ims-badge" [class.danger]="prod.currentStock === 0" [class.warning]="prod.currentStock > 0">
+                          {{ prod.currentStock }}
+                        </span>
+                      </td>
+                      <td class="text-right">{{ prod.reorderLevel }}</td>
+                      <td class="text-center">
+                        @if (prod.currentStock === 0) {
+                          <span class="ims-badge danger">Out of Stock</span>
+                        } @else {
+                          <span class="ims-badge warning">Low Stock</span>
+                        }
+                      </td>
+                      <td class="text-center">
+                        <button
+                          mat-stroked-button
+                          color="primary"
+                          routerLink="/inventory/receive"
+                          [queryParams]="{ productId: prod.id }"
+                        >
+                          <mat-icon>add_circle</mat-icon> Receive
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </mat-card>
+        </div>
+      }
 
-      <mat-card class="action-card" routerLink="/inventory/receipts">
-        <mat-card-header>
-          <mat-icon mat-card-avatar color="primary">receipt_long</mat-icon>
-          <mat-card-title>Receipt History</mat-card-title>
-          <mat-card-subtitle>View past shipment records, supplier audit trails and delivery breakdown</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
-    </div>
+      <!-- Quick Action Navigation Modules -->
+      <div class="ims-section-header">
+        <h2>Quick Actions</h2>
+      </div>
+      <div class="actions-grid">
+        <div class="action-tile highlight" routerLink="/inventory/receive">
+          <div class="action-icon teal"><mat-icon>move_to_inbox</mat-icon></div>
+          <div class="action-body">
+            <h3>Receive Incoming Stock</h3>
+            <p>Record supplier shipments &amp; generate receipt vouchers</p>
+          </div>
+          <mat-icon class="action-arrow">chevron_right</mat-icon>
+        </div>
 
-    <!-- Recent Receipts Table -->
-    <div class="recent-section">
-      <div class="section-header-row">
+        <div class="action-tile" routerLink="/inventory/stock">
+          <div class="action-icon blue"><mat-icon>inventory_2</mat-icon></div>
+          <div class="action-body">
+            <h3>Stock Levels &amp; Alerts</h3>
+            <p>Browse catalog balances and filter low stock items</p>
+          </div>
+          <mat-icon class="action-arrow">chevron_right</mat-icon>
+        </div>
+
+        <div class="action-tile" routerLink="/inventory/receipts">
+          <div class="action-icon purple"><mat-icon>receipt_long</mat-icon></div>
+          <div class="action-body">
+            <h3>Receipt History</h3>
+            <p>View past shipment records and delivery breakdown</p>
+          </div>
+          <mat-icon class="action-arrow">chevron_right</mat-icon>
+        </div>
+      </div>
+
+      <!-- Recent Receipts Table -->
+      <div class="ims-section-header">
         <h2>Recent Stock Receipts</h2>
-        <a routerLink="/inventory/receipts" class="view-all-link">View All Receipts →</a>
+        <a routerLink="/inventory/receipts" class="ims-link">View All Receipts &rarr;</a>
       </div>
 
-      <mat-card class="table-card">
-        <div class="table-wrap">
-          <table class="data-table">
+      <mat-card class="ims-card ims-card-pad">
+        <div class="ims-table-wrap">
+          <table class="ims-table">
             <thead>
               <tr>
                 <th>Receipt #</th>
                 <th>Received Date</th>
                 <th>Supplier</th>
                 <th>Received By</th>
-                <th style="text-align: right;">Total Units</th>
-                <th style="text-align: center; width: 90px;">Details</th>
+                <th class="text-right">Total Units</th>
+                <th class="text-center" style="width: 90px;">Details</th>
               </tr>
             </thead>
             <tbody>
               @if (recentReceipts().length === 0 && !loading()) {
                 <tr>
-                  <td colspan="6" class="text-center py-4">No recent stock receipts found.</td>
+                  <td colspan="6">
+                    <div class="ims-empty">
+                      <mat-icon>local_shipping</mat-icon>
+                      No recent stock receipts found.
+                    </div>
+                  </td>
                 </tr>
               }
               @for (receipt of recentReceipts(); track receipt.id) {
@@ -212,10 +210,10 @@ import { Product, StockReceiptResponse } from '../../../core/models/admin.models
                   <td>{{ receipt.receivedDate | date:'medium' }}</td>
                   <td><strong>{{ receipt.supplierName }}</strong></td>
                   <td>{{ receipt.receivedByUsername }}</td>
-                  <td style="text-align: right;">
-                    <span class="units-badge">{{ receipt.totalQuantityReceived }} units</span>
+                  <td class="text-right">
+                    <span class="ims-badge info">{{ receipt.totalQuantityReceived }} units</span>
                   </td>
-                  <td style="text-align: center;">
+                  <td class="text-center">
                     <button mat-icon-button color="primary" (click)="viewReceipt(receipt)" title="View Receipt">
                       <mat-icon>visibility</mat-icon>
                     </button>
@@ -230,377 +228,132 @@ import { Product, StockReceiptResponse } from '../../../core/models/admin.models
 
     <!-- QUICK RECEIPT DETAILS MODAL -->
     @if (selectedReceipt(); as receipt) {
-      <div class="modal-backdrop">
-        <mat-card class="modal-card">
-          <div class="modal-header">
+      <div class="ims-modal-backdrop" (click)="closeReceipt()">
+        <div class="ims-modal lg" (click)="$event.stopPropagation()">
+          <div class="ims-modal-header">
             <div>
               <h2>Receipt Details</h2>
-              <code class="ref-badge">{{ receipt.receiptReference }}</code>
+              <code>{{ receipt.receiptReference }}</code>
             </div>
             <button mat-icon-button (click)="closeReceipt()">
               <mat-icon>close</mat-icon>
             </button>
           </div>
 
-          <mat-divider></mat-divider>
-
-          <div class="modal-body">
-            <div class="info-grid">
-              <div>
-                <span class="info-label">Supplier:</span>
-                <strong>{{ receipt.supplierName }}</strong>
-              </div>
-              <div>
-                <span class="info-label">Date:</span>
-                <strong>{{ receipt.receivedDate | date:'medium' }}</strong>
-              </div>
-              <div>
-                <span class="info-label">Received By:</span>
-                <strong>{{ receipt.receivedByUsername }}</strong>
-              </div>
-              <div>
-                <span class="info-label">Total Units:</span>
-                <strong>{{ receipt.totalQuantityReceived }} units</strong>
-              </div>
-              @if (receipt.notes) {
-                <div class="span-2">
-                  <span class="info-label">Notes:</span>
-                  <span>{{ receipt.notes }}</span>
-                </div>
-              }
+          <div class="info-grid">
+            <div>
+              <span class="info-label">Supplier</span>
+              <strong>{{ receipt.supplierName }}</strong>
             </div>
-
-            <h3>Line Items</h3>
-            <div class="table-wrap">
-              <table class="detail-table">
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>SKU</th>
-                    <th style="text-align: right;">Quantity</th>
-                    <th style="text-align: right;">Unit Cost</th>
-                    <th style="text-align: right;">Line Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (item of receipt.items; track item.id) {
-                    <tr>
-                      <td><strong>{{ item.productName }}</strong></td>
-                      <td><code>{{ item.productSku }}</code></td>
-                      <td style="text-align: right; font-weight: 600;">+{{ item.quantityReceived }}</td>
-                      <td style="text-align: right;">₹{{ item.unitCost | number:'1.2-2' }}</td>
-                      <td style="text-align: right; font-weight: 600;">
-                        ₹{{ (item.quantityReceived * item.unitCost) | number:'1.2-2' }}
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+            <div>
+              <span class="info-label">Date</span>
+              <strong>{{ receipt.receivedDate | date:'medium' }}</strong>
             </div>
+            <div>
+              <span class="info-label">Received By</span>
+              <strong>{{ receipt.receivedByUsername }}</strong>
+            </div>
+            <div>
+              <span class="info-label">Total Units</span>
+              <strong>{{ receipt.totalQuantityReceived }} units</strong>
+            </div>
+            @if (receipt.notes) {
+              <div class="span-2">
+                <span class="info-label">Notes</span>
+                <span>{{ receipt.notes }}</span>
+              </div>
+            }
           </div>
 
-          <mat-divider></mat-divider>
+          <h3 class="sub-heading">Line Items</h3>
+          <div class="ims-table-wrap">
+            <table class="ims-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>SKU</th>
+                  <th class="text-right">Quantity</th>
+                  <th class="text-right">Unit Cost</th>
+                  <th class="text-right">Line Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of receipt.items; track item.id) {
+                  <tr>
+                    <td><strong>{{ item.productName }}</strong></td>
+                    <td><code>{{ item.productSku }}</code></td>
+                    <td class="text-right"><strong>+{{ item.quantityReceived }}</strong></td>
+                    <td class="text-right">₹{{ item.unitCost | number:'1.2-2' }}</td>
+                    <td class="text-right"><strong>₹{{ (item.quantityReceived * item.unitCost) | number:'1.2-2' }}</strong></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
 
-          <div class="modal-footer">
+          <div class="ims-modal-footer">
             <button mat-stroked-button (click)="closeReceipt()">Close</button>
           </div>
-        </mat-card>
+        </div>
       </div>
     }
   `,
   styles: [`
-    .dashboard-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .dashboard-header h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.75rem;
-      font-weight: 600;
-      color: #1a237e;
-    }
-    .dashboard-header p {
-      color: #475569;
-      margin: 0;
-    }
-    .mb-4 {
-      margin-bottom: 1.5rem;
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 2rem;
-    }
-    .kpi-card {
-      border-radius: 12px;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .kpi-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-    .kpi-card mat-card-content {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      padding: 1.25rem;
-    }
-    .kpi-icon-wrap {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .kpi-icon-wrap mat-icon {
-      color: white;
-      font-size: 28px;
-      width: 28px;
-      height: 28px;
-    }
-    .bg-blue   { background: #1976d2; }
-    .bg-green  { background: #2e7d32; }
-    .bg-orange { background: #e65100; }
-    .bg-gray   { background: #78909c; }
-    .bg-purple { background: #6a1b9a; }
-    .kpi-info {
-      display: flex;
-      flex-direction: column;
-    }
-    .kpi-label {
-      font-size: 0.8rem;
-      color: #64748b;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .kpi-value {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: #1e293b;
-      line-height: 1.2;
-    }
-    .text-warn {
-      color: #d84315;
-    }
-    .alert-section {
-      margin-bottom: 2rem;
-    }
-    .alert-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .alert-title h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      color: #c62828;
-      font-weight: 600;
-    }
-    .warn-icon {
-      color: #c62828;
-    }
-    .section-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.75rem;
-    }
-    .section-title h2 {
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: #1e293b;
-      margin: 0 0 0.75rem;
-    }
-    .view-all-link {
-      font-size: 0.85rem;
-      color: #1976d2;
-      text-decoration: none;
-      font-weight: 500;
-    }
-    .view-all-link:hover {
-      text-decoration: underline;
-    }
-    .table-card {
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-      background: white;
-    }
-    .table-wrap {
-      overflow-x: auto;
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    .data-table th {
-      background: #f1f5f9;
-      color: #334155;
-      font-weight: 600;
-      padding: 10px 14px;
-      border-bottom: 2px solid #e2e8f0;
-    }
-    .data-table td {
-      padding: 10px 14px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #1e293b;
-    }
-    .stock-num {
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: #fff8e1;
-      color: #b78103;
-    }
-    .stock-num.zero {
-      background: #ffebee;
-      color: #c62828;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 12px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-    .badge-low {
-      background: #fff3e0;
-      color: #e65100;
-    }
-    .badge-out {
-      background: #ffebee;
-      color: #c62828;
-    }
-    .reorder-btn {
-      font-size: 0.8rem;
-    }
+    .warn-icon { color: var(--ims-danger); }
     .actions-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 2rem;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
     }
-    .action-card {
-      border-radius: 12px;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .action-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-    .action-card.highlight {
-      border: 2px solid #3f51b5;
-    }
-    .units-badge {
-      background: #e8eaf6;
-      color: #283593;
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.8rem;
-    }
-    .recent-section {
-      margin-bottom: 2rem;
-    }
-    .text-center {
-      text-align: center;
-    }
-    .py-4 {
-      padding-top: 1.5rem;
-      padding-bottom: 1.5rem;
-    }
-
-    /* MODAL */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+    .action-tile {
+      background: var(--ims-surface);
+      border: 1px solid var(--ims-border);
+      border-radius: var(--ims-radius-md);
+      padding: 1.125rem 1.25rem;
       display: flex;
-      justify-content: center;
       align-items: center;
-      z-index: 1000;
-      padding: 1rem;
+      gap: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .modal-card {
-      max-width: 650px;
-      width: 100%;
-      border-radius: 12px;
-      padding: 1.5rem;
-      background: white;
-      max-height: 90vh;
-      overflow-y: auto;
+    .action-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--ims-shadow-md);
+      border-color: var(--ims-primary-border);
     }
-    .modal-header {
+    .action-tile.highlight { border-left: 4px solid var(--ims-primary); }
+    .action-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 1rem;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .modal-header h2 {
-      margin: 0 0 4px;
-      font-size: 1.35rem;
-      color: #1e293b;
-    }
-    .ref-badge {
-      background: #e0e7ff;
-      color: #3730a3;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-    .modal-body {
-      padding: 1.25rem 0;
-    }
+    .action-icon.teal { background: var(--ims-primary-soft); color: var(--ims-primary); }
+    .action-icon.blue { background: #eff6ff; color: #1d4ed8; }
+    .action-icon.purple { background: #f5f3ff; color: #6d28d9; }
+    .action-body { flex: 1; }
+    .action-body h3 { margin: 0 0 2px; font-size: 0.975rem; font-weight: 700; }
+    .action-body p { margin: 0; font-size: 0.8rem; color: var(--ims-text-muted); }
+    .action-arrow { color: #94a3b8; }
     .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.75rem 1rem;
-      font-size: 0.9rem;
-      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+      margin-bottom: 1.25rem;
+      background: var(--ims-surface-muted);
+      border: 1px solid var(--ims-border);
+      border-radius: var(--ims-radius-md);
+      padding: 1rem;
     }
-    .info-label {
-      color: #64748b;
-      margin-right: 6px;
-    }
-    .span-2 {
-      grid-column: span 2;
-    }
-    .modal-body h3 {
-      font-size: 1rem;
-      color: #334155;
-      margin: 0 0 0.5rem;
-    }
-    .detail-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-    .detail-table th {
-      background: #f8fafc;
-      color: #475569;
-      padding: 8px 10px;
-      border-bottom: 1px solid #cbd5e1;
-    }
-    .detail-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 1rem;
-    }
+    .info-grid > div { display: flex; flex-direction: column; gap: 2px; }
+    .info-label { font-size: 0.72rem; text-transform: uppercase; font-weight: 600; color: var(--ims-text-muted); }
+    .span-2 { grid-column: span 2; }
+    .sub-heading { font-size: 0.95rem; font-weight: 700; margin: 0 0 0.625rem; }
   `],
 })
 export class InventoryDashboardComponent implements OnInit {

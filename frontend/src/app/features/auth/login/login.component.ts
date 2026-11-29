@@ -29,19 +29,24 @@ import { AuthService } from '../../../core/services/auth.service';
     MatProgressSpinnerModule,
   ],
   template: `
-    <div class="login-container">
-      <mat-card class="login-card">
-        <mat-card-header>
-          <div class="login-logo">
-            <mat-icon class="logo-icon">store</mat-icon>
+    <div class="login-page">
+      <div class="login-wrapper">
+        <div class="brand-header">
+          <div class="brand-badge">
+            <mat-icon>storefront</mat-icon>
           </div>
-          <mat-card-title>Retail IMS</mat-card-title>
-          <mat-card-subtitle>Sign in to your account</mat-card-subtitle>
-        </mat-card-header>
+          <h1>Retail IMS</h1>
+          <p>Inventory &amp; Sales Management System</p>
+        </div>
 
-        <mat-card-content>
+        <mat-card class="login-card">
+          <div class="card-top">
+            <h2>Sign in to your account</h2>
+            <p>Enter your staff credentials to access your workspace.</p>
+          </div>
+
           @if (errorMessage()) {
-            <div class="error-banner" role="alert">
+            <div class="ims-banner error" role="alert">
               <mat-icon>error_outline</mat-icon>
               <span>{{ errorMessage() }}</span>
             </div>
@@ -54,9 +59,10 @@ import { AuthService } from '../../../core/services/auth.service';
                 matInput
                 formControlName="username"
                 autocomplete="username"
+                placeholder="Enter your username"
                 [attr.aria-label]="'Username'"
               />
-              <mat-icon matPrefix>person</mat-icon>
+              <mat-icon matPrefix>person_outline</mat-icon>
               @if (loginForm.get('username')?.touched && loginForm.get('username')?.hasError('required')) {
                 <mat-error>Username is required</mat-error>
               }
@@ -69,9 +75,10 @@ import { AuthService } from '../../../core/services/auth.service';
                 [type]="hidePassword() ? 'password' : 'text'"
                 formControlName="password"
                 autocomplete="current-password"
+                placeholder="Enter your password"
                 [attr.aria-label]="'Password'"
               />
-              <mat-icon matPrefix>lock</mat-icon>
+              <mat-icon matPrefix>lock_outline</mat-icon>
               <button
                 mat-icon-button
                 matSuffix
@@ -95,7 +102,7 @@ import { AuthService } from '../../../core/services/auth.service';
             >
               @if (loading()) {
                 <span class="btn-spinner-wrapper">
-                  <mat-spinner diameter="20" color="accent"></mat-spinner>
+                  <mat-spinner diameter="18"></mat-spinner>
                   <span>Signing in…</span>
                 </span>
               } @else {
@@ -106,73 +113,89 @@ import { AuthService } from '../../../core/services/auth.service';
               }
             </button>
           </form>
-        </mat-card-content>
-      </mat-card>
+
+          <div class="login-footer">
+            <span>Role-based access: Admin &bull; Cashier &bull; Inventory Staff</span>
+          </div>
+        </mat-card>
+      </div>
     </div>
   `,
   styles: [`
-    .login-container {
+    .login-page {
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
-      padding: 1rem;
+      padding: 1.5rem;
+      background-color: var(--ims-navy-900);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--ims-primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.35);
+    }
+
+    .brand-badge mat-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+    }
+
+    .brand-header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .brand-header p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: #94a3b8;
     }
 
     .login-card {
-      width: 100%;
-      max-width: 420px;
-      border-radius: 12px;
-      box-shadow: 0 24px 48px rgba(0,0,0,0.3);
+      padding: 2rem !important;
+      border-radius: 16px !important;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35) !important;
     }
 
-    mat-card-header {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 2rem 2rem 1rem;
+    .card-top {
+      margin-bottom: 1.5rem;
     }
 
-    .login-logo {
-      background: #3949ab;
-      border-radius: 50%;
-      width: 64px;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1rem;
+    .card-top h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ims-navy-900);
     }
 
-    .logo-icon {
-      font-size: 36px;
-      height: 36px;
-      width: 36px;
-      color: white;
-    }
-
-    mat-card-title {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: #1a237e;
-    }
-
-    mat-card-content {
-      padding: 1rem 2rem 2rem;
-    }
-
-    .error-banner {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: #fde8e8;
-      border: 1px solid #f56565;
-      border-radius: 6px;
-      padding: 0.75rem 1rem;
-      color: #c53030;
-      margin-bottom: 1.25rem;
-      font-size: 0.875rem;
+    .card-top p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--ims-text-muted);
     }
 
     .full-width {
@@ -180,14 +203,13 @@ import { AuthService } from '../../../core/services/auth.service';
     }
 
     mat-form-field {
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.4rem;
     }
 
     .login-btn {
-      margin-top: 1rem;
-      height: 48px;
-      font-size: 1rem;
-      letter-spacing: 0.5px;
+      margin-top: 0.75rem;
+      height: 46px;
+      font-size: 0.95rem;
     }
 
     .btn-spinner-wrapper {
@@ -195,6 +217,15 @@ import { AuthService } from '../../../core/services/auth.service';
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
+    }
+
+    .login-footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--ims-border);
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--ims-text-muted);
     }
   `],
 })

@@ -24,53 +24,62 @@ import { SaleResponse, SaleItemResponse } from '../../../core/models/admin.model
     MatProgressBarModule,
   ],
   template: `
-    <div class="page-container">
-      <div class="header-section">
-        <h1>My Sales History</h1>
-        <p>Review completed sales transactions processed by your account.</p>
+    <div class="ims-page-narrow">
+      <div class="ims-header">
+        <div>
+          <h1>My Sales History</h1>
+          <p>Review completed sales transactions processed by your account.</p>
+        </div>
       </div>
 
       @if (loading()) {
         <mat-progress-bar mode="indeterminate" class="mb-3"></mat-progress-bar>
       }
 
-      <mat-card class="content-card">
+      <mat-card class="ims-card ims-card-pad">
         <!-- Filter Bar -->
-        <div class="filter-bar">
-          <mat-form-field appearance="outline" density="compact">
-            <mat-label>Start Date</mat-label>
-            <input matInput type="date" [(ngModel)]="startDate" />
-          </mat-form-field>
+        <div class="ims-toolbar">
+          <div class="ims-filters">
+            <mat-form-field appearance="outline" density="compact">
+              <mat-label>Start Date</mat-label>
+              <input matInput type="date" [(ngModel)]="startDate" />
+            </mat-form-field>
 
-          <mat-form-field appearance="outline" density="compact">
-            <mat-label>End Date</mat-label>
-            <input matInput type="date" [(ngModel)]="endDate" />
-          </mat-form-field>
+            <mat-form-field appearance="outline" density="compact">
+              <mat-label>End Date</mat-label>
+              <input matInput type="date" [(ngModel)]="endDate" />
+            </mat-form-field>
 
-          <button mat-flat-button color="primary" (click)="loadSales(0)">
-            <mat-icon>filter_list</mat-icon> Filter
-          </button>
-          <button mat-stroked-button (click)="resetFilters()" [disabled]="!startDate && !endDate">
-            <mat-icon>clear</mat-icon> Reset
-          </button>
+            <button mat-flat-button color="primary" (click)="loadSales(0)">
+              <mat-icon>filter_list</mat-icon> Filter
+            </button>
+            <button mat-stroked-button (click)="resetFilters()" [disabled]="!startDate && !endDate">
+              <mat-icon>clear</mat-icon> Reset
+            </button>
+          </div>
         </div>
 
         <!-- Sales Table -->
-        <div class="table-wrap">
-          <table class="data-table">
+        <div class="ims-table-wrap">
+          <table class="ims-table">
             <thead>
               <tr>
                 <th>Receipt #</th>
                 <th>Sale Date &amp; Time</th>
                 <th>Items Sold</th>
-                <th style="text-align: right;">Total Amount</th>
-                <th style="text-align: center; width: 120px;">Actions</th>
+                <th class="text-right">Total Amount</th>
+                <th class="text-center" style="width: 120px;">Actions</th>
               </tr>
             </thead>
             <tbody>
               @if (sales().length === 0 && !loading()) {
                 <tr>
-                  <td colspan="5" class="text-center py-4">No sales records found.</td>
+                  <td colspan="5">
+                    <div class="ims-empty">
+                      <mat-icon>receipt_long</mat-icon>
+                      No sales records found.
+                    </div>
+                  </td>
                 </tr>
               }
               @for (sale of sales(); track sale.id) {
@@ -78,8 +87,8 @@ import { SaleResponse, SaleItemResponse } from '../../../core/models/admin.model
                   <td><code>{{ sale.receiptNumber }}</code></td>
                   <td>{{ sale.saleDate | date:'medium' }}</td>
                   <td>{{ sale.items?.length || 0 }} product(s)</td>
-                  <td style="text-align: right;"><strong>&#8377;{{ sale.totalAmount | number:'1.2-2' }}</strong></td>
-                  <td style="text-align: center;">
+                  <td class="text-right"><strong>&#8377;{{ sale.totalAmount | number:'1.2-2' }}</strong></td>
+                  <td class="text-center">
                     <button mat-icon-button color="primary" (click)="viewReceipt(sale)" title="View Receipt">
                       <mat-icon>receipt</mat-icon>
                     </button>
@@ -94,14 +103,14 @@ import { SaleResponse, SaleItemResponse } from '../../../core/models/admin.model
         </div>
 
         <!-- Pagination -->
-        <div class="pagination-bar">
+        <div class="ims-pagination">
           <span>Page {{ currentPage() + 1 }} of {{ totalPages() > 0 ? totalPages() : 1 }} (Total: {{ totalElements() }} sales)</span>
-          <div class="page-buttons">
+          <div class="ims-page-actions">
             <button mat-stroked-button [disabled]="currentPage() === 0 || loading()" (click)="loadSales(currentPage() - 1)">
-              Previous
+              <mat-icon>chevron_left</mat-icon> Previous
             </button>
             <button mat-stroked-button [disabled]="currentPage() >= totalPages() - 1 || loading()" (click)="loadSales(currentPage() + 1)">
-              Next
+              Next <mat-icon>chevron_right</mat-icon>
             </button>
           </div>
         </div>
@@ -110,8 +119,8 @@ import { SaleResponse, SaleItemResponse } from '../../../core/models/admin.model
 
     <!-- RECEIPT MODAL -->
     @if (selectedSale()) {
-      <div class="receipt-backdrop" (click)="closeReceipt()">
-        <mat-card class="receipt-dialog-card" (click)="$event.stopPropagation()">
+      <div class="ims-modal-backdrop" (click)="closeReceipt()">
+        <div class="ims-modal sm" (click)="$event.stopPropagation()">
           <div class="dialog-actions-top">
             <button mat-icon-button (click)="closeReceipt()">
               <mat-icon>close</mat-icon>
@@ -171,7 +180,7 @@ import { SaleResponse, SaleItemResponse } from '../../../core/models/admin.model
             </div>
           </div>
 
-          <div class="modal-buttons">
+          <div class="ims-modal-footer">
             <button mat-flat-button color="primary" (click)="downloadPdf(selectedSale()!)">
               <mat-icon>download</mat-icon> Download PDF
             </button>
@@ -180,164 +189,24 @@ import { SaleResponse, SaleItemResponse } from '../../../core/models/admin.model
             </button>
             <button mat-stroked-button (click)="closeReceipt()">Close</button>
           </div>
-        </mat-card>
+        </div>
       </div>
     }
   `,
   styles: [`
-    .page-container {
-      max-width: 1000px;
-      margin: 0 auto;
-    }
-    .header-section {
-      margin-bottom: 1.5rem;
-    }
-    .header-section h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: #1a237e;
-    }
-    .header-section p {
-      color: #64748b;
-      margin: 0;
-    }
-    .mb-3 { margin-bottom: 1rem; }
-    .content-card {
-      border-radius: 12px;
-      padding: 1.5rem;
-    }
-    .filter-bar {
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 1.5rem;
-    }
-    .table-wrap {
-      overflow-x: auto;
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-    }
-    .data-table th {
-      background: #f1f5f9;
-      padding: 12px;
-      text-align: left;
-      font-weight: 600;
-      color: #475569;
-      border-bottom: 2px solid #e2e8f0;
-    }
-    .data-table td {
-      padding: 12px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #1e293b;
-    }
-    .pagination-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 1.5rem;
-      font-size: 0.875rem;
-      color: #64748b;
-    }
-    .page-buttons {
-      display: flex;
-      gap: 0.5rem;
-    }
-    .text-center { text-align: center; }
-    .py-4 { padding: 1.5rem 0; }
-    .receipt-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 1rem;
-    }
-    .receipt-dialog-card {
-      max-width: 460px;
-      width: 100%;
-      border-radius: 12px;
-      padding: 1.5rem;
-      background: white;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    }
-    .dialog-actions-top {
-      display: flex;
-      justify-content: flex-end;
-    }
-    .receipt-paper {
-      font-family: 'Courier New', Courier, monospace;
-      padding: 1rem;
-      background: #fff;
-    }
-    .store-header {
-      text-align: center;
-      margin-bottom: 1rem;
-      border-bottom: 1px dashed #94a3b8;
-      padding-bottom: 0.75rem;
-    }
-    .store-header h2 { margin: 0; font-size: 1.3rem; }
-    .store-header p { margin: 2px 0 8px; color: #64748b; font-size: 0.85rem; }
-    .receipt-meta {
-      font-size: 0.8rem;
-      text-align: left;
-      line-height: 1.4;
-    }
-    .receipt-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      margin: 1rem 0;
-    }
-    .receipt-table th {
-      text-align: left;
-      border-bottom: 1px solid #cbd5e1;
-      padding: 4px;
-    }
-    .receipt-table td {
-      padding: 6px 4px;
-      border-bottom: 1px dashed #e2e8f0;
-    }
-    .receipt-totals {
-      border-top: 1px solid #cbd5e1;
-      padding-top: 8px;
-      margin-top: 8px;
-    }
-    .receipt-total-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      margin-bottom: 4px;
-    }
-    .receipt-total-row.grand {
-      font-size: 1.2rem;
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px solid #000;
-    }
-    .receipt-footer {
-      text-align: center;
-      margin-top: 1.5rem;
-      border-top: 1px dashed #94a3b8;
-      padding-top: 0.75rem;
-      font-size: 0.8rem;
-      color: #64748b;
-    }
-    .modal-buttons {
-      display: flex;
-      gap: 0.75rem;
-      justify-content: flex-end;
-      margin-top: 1.5rem;
-      flex-wrap: wrap;
-    }
+    .dialog-actions-top { display: flex; justify-content: flex-end; }
+    .receipt-paper { font-family: var(--ims-font-mono); padding: 0.5rem 0.75rem; background: #fff; }
+    .store-header { text-align: center; margin-bottom: 1rem; border-bottom: 1px dashed #94a3b8; padding-bottom: 0.75rem; }
+    .store-header h2 { margin: 0; font-size: 1.2rem; }
+    .store-header p { margin: 2px 0 8px; color: var(--ims-text-muted); font-size: 0.8rem; }
+    .receipt-meta { font-size: 0.78rem; text-align: left; line-height: 1.5; }
+    .receipt-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 1rem 0; }
+    .receipt-table th { text-align: left; border-bottom: 1px solid #cbd5e1; padding: 4px; }
+    .receipt-table td { padding: 6px 4px; border-bottom: 1px dashed #e2e8f0; }
+    .receipt-totals { border-top: 1px solid #cbd5e1; padding-top: 8px; margin-top: 8px; }
+    .receipt-total-row { display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 4px; }
+    .receipt-total-row.grand { font-size: 1.15rem; margin-top: 6px; padding-top: 6px; border-top: 1px solid #0f172a; }
+    .receipt-footer { text-align: center; margin-top: 1.25rem; border-top: 1px dashed #94a3b8; padding-top: 0.75rem; font-size: 0.78rem; color: var(--ims-text-muted); }
   `],
 })
 export class SalesHistoryComponent implements OnInit {

@@ -31,13 +31,13 @@ import { Product, StockAdjustmentRequest, StockAdjustmentResponse } from '../../
     MatDividerModule,
   ],
   template: `
-    <div class="page-container">
-      <div class="header-section">
+    <div class="ims-page-narrow">
+      <div class="ims-header">
         <div>
           <h1>Stock Adjustment</h1>
           <p>Manually correct inventory levels due to damage, theft, audit discrepancies, or other reasons.</p>
         </div>
-        <div class="header-actions">
+        <div class="ims-header-actions">
           <button mat-stroked-button routerLink="/inventory/stock">
             <mat-icon>inventory_2</mat-icon> View Stock Levels
           </button>
@@ -48,29 +48,27 @@ import { Product, StockAdjustmentRequest, StockAdjustmentResponse } from '../../
         <mat-progress-bar mode="indeterminate" class="mb-3"></mat-progress-bar>
       }
 
-      <!-- ADJUSTMENT HISTORY TABLE -->
-      <mat-card class="form-card">
-        <h2 class="section-heading">
-          <mat-icon class="heading-icon">tune</mat-icon> New Stock Adjustment
-        </h2>
-        <mat-divider class="mb-3"></mat-divider>
+      <mat-card class="ims-card ims-card-pad mb-4">
+        <div class="ims-section-header">
+          <h2><mat-icon class="heading-icon">tune</mat-icon> New Stock Adjustment</h2>
+        </div>
 
         @if (errorMessage()) {
-          <div class="feedback-banner error">
-            <mat-icon>error</mat-icon>
+          <div class="ims-banner error">
+            <mat-icon>error_outline</mat-icon>
             <span>{{ errorMessage() }}</span>
           </div>
         }
 
         <form (ngSubmit)="submitAdjustment()">
-          <div class="form-row">
+          <div class="ims-form-row">
             <mat-form-field appearance="outline" class="flex-3">
               <mat-label>Product *</mat-label>
               <mat-select [(ngModel)]="selectedProductId" name="productId" required (selectionChange)="onProductChange()">
                 <mat-option [value]="null">Select a product</mat-option>
                 @for (p of products(); track p.id) {
                   <mat-option [value]="p.id">
-                    {{ p.name }} <span class="sku-hint">({{ p.sku }}) — Stock: {{ p.currentStock }}</span>
+                    {{ p.name }} ({{ p.sku }}) &mdash; Stock: {{ p.currentStock }}
                   </mat-option>
                 }
               </mat-select>
@@ -80,7 +78,7 @@ import { Product, StockAdjustmentRequest, StockAdjustmentResponse } from '../../
               <mat-label>Adjustment Type *</mat-label>
               <mat-select [(ngModel)]="adjustmentType" name="adjustmentType" required>
                 <mat-option value="add">Add Stock (+)</mat-option>
-                <mat-option value="remove">Remove Stock (−)</mat-option>
+                <mat-option value="remove">Remove Stock (&minus;)</mat-option>
               </mat-select>
             </mat-form-field>
 
@@ -100,17 +98,23 @@ import { Product, StockAdjustmentRequest, StockAdjustmentResponse } from '../../
           <!-- Current Stock Preview -->
           @if (selectedProduct()) {
             <div class="stock-preview">
-              <div class="preview-row">
-                <span>Current Stock:</span>
-                <strong>{{ selectedProduct()!.currentStock }}</strong>
+              <div class="preview-item">
+                <span class="preview-label">Current Stock</span>
+                <strong class="preview-val">{{ selectedProduct()!.currentStock }}</strong>
               </div>
-              <div class="preview-row">
-                <span>After Adjustment:</span>
-                <strong [class.text-danger]="getNewStock() < 0" [class.text-success]="getNewStock() >= 0">
+              <mat-icon class="preview-arrow">arrow_forward</mat-icon>
+              <div class="preview-item">
+                <span class="preview-label">After Adjustment</span>
+                <strong class="preview-val" [class.text-danger]="getNewStock() < 0" [class.text-success]="getNewStock() >= 0">
                   {{ getNewStock() }}
-                  @if (getNewStock() < 0) { <small> ⚠ Cannot go below 0</small> }
                 </strong>
               </div>
+              @if (getNewStock() < 0) {
+                <span class="ims-badge danger">
+                  <mat-icon style="font-size:14px;width:14px;height:14px;">warning</mat-icon>
+                  Cannot go below 0
+                </span>
+              }
             </div>
           }
 
@@ -127,7 +131,7 @@ import { Product, StockAdjustmentRequest, StockAdjustmentResponse } from '../../
             ></textarea>
           </mat-form-field>
 
-          <div class="form-actions">
+          <div class="ims-form-actions">
             <button type="button" mat-stroked-button routerLink="/admin/dashboard">Cancel</button>
             <button
               type="submit"
@@ -143,20 +147,19 @@ import { Product, StockAdjustmentRequest, StockAdjustmentResponse } from '../../
 
       <!-- RECENT ADJUSTMENTS -->
       @if (recentAdjustments().length > 0) {
-        <mat-card class="history-card">
-          <h2 class="section-heading">
-            <mat-icon class="heading-icon">history</mat-icon> Recent Adjustments (This Session)
-          </h2>
-          <mat-divider class="mb-3"></mat-divider>
-          <div class="table-wrap">
-            <table class="data-table">
+        <mat-card class="ims-card ims-card-pad">
+          <div class="ims-section-header">
+            <h2><mat-icon class="heading-icon">history</mat-icon> Recent Adjustments (This Session)</h2>
+          </div>
+          <div class="ims-table-wrap">
+            <table class="ims-table">
               <thead>
                 <tr>
                   <th>Product</th>
                   <th>SKU</th>
-                  <th style="text-align: right;">Change</th>
-                  <th style="text-align: right;">Before</th>
-                  <th style="text-align: right;">After</th>
+                  <th class="text-right">Change</th>
+                  <th class="text-right">Before</th>
+                  <th class="text-right">After</th>
                   <th>Reason</th>
                   <th>By</th>
                 </tr>
@@ -166,13 +169,13 @@ import { Product, StockAdjustmentRequest, StockAdjustmentResponse } from '../../
                   <tr>
                     <td><strong>{{ adj.productName }}</strong></td>
                     <td><code>{{ adj.productSku }}</code></td>
-                    <td style="text-align: right;">
-                      <span [class]="adj.quantityChange > 0 ? 'badge badge-success' : 'badge badge-danger'">
+                    <td class="text-right">
+                      <span class="ims-badge" [class.success]="adj.quantityChange > 0" [class.danger]="adj.quantityChange < 0">
                         {{ adj.quantityChange > 0 ? '+' : '' }}{{ adj.quantityChange }}
                       </span>
                     </td>
-                    <td style="text-align: right;">{{ adj.previousStock }}</td>
-                    <td style="text-align: right;"><strong>{{ adj.newStock }}</strong></td>
+                    <td class="text-right">{{ adj.previousStock }}</td>
+                    <td class="text-right"><strong>{{ adj.newStock }}</strong></td>
                     <td class="reason-col">{{ adj.reason }}</td>
                     <td>{{ adj.performedByUsername }}</td>
                   </tr>
@@ -186,230 +189,94 @@ import { Product, StockAdjustmentRequest, StockAdjustmentResponse } from '../../
 
     <!-- SUCCESS MODAL -->
     @if (lastResult()) {
-      <div class="modal-backdrop">
-        <mat-card class="success-modal">
-          <div class="modal-icon-row">
-            <mat-icon class="success-icon">check_circle</mat-icon>
+      <div class="ims-modal-backdrop">
+        <div class="ims-modal sm text-center">
+          <div class="success-icon-wrap">
+            <mat-icon>check_circle</mat-icon>
           </div>
-          <h2>Adjustment Applied</h2>
-          <p>Stock level for <strong>{{ lastResult()!.productName }}</strong> has been updated.</p>
+          <h2 class="modal-title">Adjustment Applied</h2>
+          <p class="modal-sub">Stock level for <strong>{{ lastResult()!.productName }}</strong> has been updated.</p>
 
           <div class="result-grid">
             <div>
-              <span class="result-label">SKU:</span>
+              <span class="result-label">SKU</span>
               <code>{{ lastResult()!.productSku }}</code>
             </div>
             <div>
-              <span class="result-label">Change:</span>
+              <span class="result-label">Change</span>
               <strong [class]="lastResult()!.quantityChange > 0 ? 'text-success' : 'text-danger'">
                 {{ lastResult()!.quantityChange > 0 ? '+' : '' }}{{ lastResult()!.quantityChange }}
               </strong>
             </div>
             <div>
-              <span class="result-label">Before:</span>
+              <span class="result-label">Before</span>
               <strong>{{ lastResult()!.previousStock }}</strong>
             </div>
             <div>
-              <span class="result-label">After:</span>
+              <span class="result-label">After</span>
               <strong>{{ lastResult()!.newStock }}</strong>
             </div>
           </div>
 
-          <div class="modal-actions">
-            <button mat-flat-button color="primary" (click)="closeModal()">
-              <mat-icon>add</mat-icon> Make Another Adjustment
-            </button>
-          </div>
-        </mat-card>
+          <button mat-raised-button color="primary" (click)="closeModal()">
+            <mat-icon>add</mat-icon> Make Another Adjustment
+          </button>
+        </div>
       </div>
     }
   `,
   styles: [`
-    .page-container {
-      max-width: 1000px;
-      margin: 0 auto;
-    }
-    .header-section {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .header-section h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.75rem;
-      font-weight: 600;
-      color: #1a237e;
-    }
-    .header-section p {
-      color: #475569;
-      margin: 0;
-    }
-    .form-card, .history-card {
-      border-radius: 12px;
-      padding: 1.75rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-      background: white;
-      margin-bottom: 1.5rem;
-    }
-    .section-heading {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0 0 0.5rem;
-      font-size: 1.1rem;
-      color: #1e293b;
-    }
-    .heading-icon {
-      color: #3949ab;
-      font-size: 20px;
-      width: 20px;
-      height: 20px;
-    }
-    .mb-3 { margin-bottom: 0.75rem; }
-    .mt-2 { margin-top: 0.5rem; }
-    .form-row {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.5rem;
-    }
-    .flex-1 { flex: 1; min-width: 160px; }
-    .flex-3 { flex: 3; min-width: 260px; }
+    .heading-icon { color: var(--ims-primary); font-size: 20px; width: 20px; height: 20px; }
+    .flex-1 { flex: 1 !important; min-width: 160px; }
+    .flex-3 { flex: 3 !important; min-width: 260px; }
     .full-width { width: 100%; }
-    .sku-hint { color: #64748b; font-size: 0.85em; }
+    .mt-2 { margin-top: 0.5rem; }
     .stock-preview {
-      background: #f1f5f9;
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      margin-bottom: 1rem;
-      display: flex;
-      gap: 2rem;
-    }
-    .preview-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      font-size: 0.9rem;
-      color: #334155;
-    }
-    .text-success { color: #16a34a; }
-    .text-danger { color: #dc2626; }
-    .form-actions {
-      display: flex;
-      gap: 1rem;
-      justify-content: flex-end;
-      margin-top: 1rem;
-    }
-    .feedback-banner {
+      background: var(--ims-surface-muted);
+      border: 1px solid var(--ims-border);
+      border-radius: var(--ims-radius-md);
+      padding: 0.875rem 1.25rem;
+      margin: 0.5rem 0 1rem;
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 6px;
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
+      gap: 1.5rem;
+      flex-wrap: wrap;
     }
-    .feedback-banner.error {
-      background: #ffebee;
-      color: #c62828;
-    }
-    .table-wrap { overflow-x: auto; }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-    }
-    .data-table th {
-      background: #f1f5f9;
-      color: #334155;
-      font-weight: 600;
-      padding: 10px 12px;
-      border-bottom: 2px solid #e2e8f0;
-      text-align: left;
-    }
-    .data-table td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #1e293b;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 9999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .badge-success { background: #dcfce7; color: #16a34a; }
-    .badge-danger { background: #fee2e2; color: #dc2626; }
-    .reason-col {
-      max-width: 200px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: #64748b;
-      font-size: 0.85rem;
-    }
-
-    /* SUCCESS MODAL */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      display: flex;
+    .preview-item { display: flex; flex-direction: column; }
+    .preview-label { font-size: 0.72rem; text-transform: uppercase; font-weight: 600; color: var(--ims-text-muted); letter-spacing: 0.04em; }
+    .preview-val { font-family: var(--ims-font-display); font-size: 1.25rem; font-weight: 700; color: var(--ims-navy-900); }
+    .preview-arrow { color: #94a3b8; }
+    .text-success { color: var(--ims-success) !important; }
+    .text-danger { color: var(--ims-danger) !important; }
+    .reason-col { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ims-text-secondary); }
+    .success-icon-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--ims-success-soft);
+      color: var(--ims-success);
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      align-items: center;
-      z-index: 1000;
-      padding: 1rem;
-    }
-    .success-modal {
-      max-width: 420px;
-      width: 100%;
-      border-radius: 12px;
-      padding: 2rem 1.75rem;
-      background: white;
-      text-align: center;
-    }
-    .modal-icon-row {
       margin-bottom: 0.75rem;
     }
-    .success-icon {
-      font-size: 52px;
-      width: 52px;
-      height: 52px;
-      color: #16a34a;
-    }
-    .success-modal h2 {
-      margin: 0 0 0.5rem;
-      font-size: 1.35rem;
-      color: #1e293b;
-    }
-    .success-modal p {
-      color: #64748b;
-      margin: 0 0 1.25rem;
-      font-size: 0.9rem;
-    }
+    .success-icon-wrap mat-icon { font-size: 32px; width: 32px; height: 32px; }
+    .modal-title { margin: 0 0 0.25rem; font-size: 1.3rem; }
+    .modal-sub { margin: 0 0 1.25rem; font-size: 0.875rem; color: var(--ims-text-muted); }
     .result-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.5rem 1rem;
+      gap: 0.75rem 1rem;
       text-align: left;
-      background: #f8fafc;
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
+      background: var(--ims-surface-muted);
+      border: 1px solid var(--ims-border);
+      border-radius: var(--ims-radius-md);
+      padding: 1rem;
       margin-bottom: 1.5rem;
-      font-size: 0.9rem;
+      font-size: 0.875rem;
     }
-    .result-label {
-      color: #64748b;
-      margin-right: 4px;
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: center;
-    }
+    .result-grid > div { display: flex; flex-direction: column; gap: 2px; }
+    .result-label { font-size: 0.72rem; text-transform: uppercase; font-weight: 600; color: var(--ims-text-muted); }
   `],
 })
 export class StockAdjustmentComponent implements OnInit {

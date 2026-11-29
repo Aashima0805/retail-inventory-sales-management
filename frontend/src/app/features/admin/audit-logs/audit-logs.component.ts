@@ -28,20 +28,22 @@ import { AuditLogResponse } from '../../../core/models/admin.models';
     MatChipsModule,
   ],
   template: `
-    <div class="page-container">
-      <div class="header-section">
-        <h1>Audit Logs</h1>
-        <p>Complete historical trail of administrative, inventory and sales transactions.</p>
+    <div class="ims-page">
+      <div class="ims-header">
+        <div>
+          <h1>Audit Logs</h1>
+          <p>Complete historical trail of administrative, inventory and sales transactions.</p>
+        </div>
       </div>
 
       @if (loading()) {
         <mat-progress-bar mode="indeterminate" class="mb-3"></mat-progress-bar>
       }
 
-      <mat-card class="content-card">
+      <mat-card class="ims-card ims-card-pad">
         <!-- Filter Toolbar -->
-        <div class="toolbar">
-          <div class="filters">
+        <div class="ims-toolbar">
+          <div class="ims-filters">
             <mat-form-field appearance="outline" density="compact">
               <mat-label>Event Type</mat-label>
               <mat-select [(ngModel)]="selectedEventType" (selectionChange)="loadLogs(0)">
@@ -71,11 +73,11 @@ import { AuditLogResponse } from '../../../core/models/admin.models';
         </div>
 
         <!-- Logs Table -->
-        <div class="table-wrap">
-          <table class="data-table">
+        <div class="ims-table-wrap">
+          <table class="ims-table">
             <thead>
               <tr>
-                <th style="width: 170px;">Timestamp</th>
+                <th style="width: 180px;">Timestamp</th>
                 <th>Event Type</th>
                 <th>Target Entity</th>
                 <th>Entity ID</th>
@@ -86,16 +88,22 @@ import { AuditLogResponse } from '../../../core/models/admin.models';
             <tbody>
               @if (logs().length === 0) {
                 <tr>
-                  <td colspan="6" class="text-center py-4">No audit logs matching current criteria.</td>
+                  <td colspan="6">
+                    <div class="ims-empty">
+                      <mat-icon>history</mat-icon>
+                      No audit logs matching current criteria.
+                    </div>
+                  </td>
                 </tr>
               }
               @for (log of logs(); track log.id) {
                 <tr>
-                  <td>{{ log.timestamp | date:'medium' }}</td>
+                  <td class="nowrap">{{ log.timestamp | date:'medium' }}</td>
                   <td>
-                    <span class="badge" [class.badge-sale]="log.eventType.includes('SALE')"
-                                       [class.badge-stock]="log.eventType.includes('STOCK')"
-                                       [class.badge-product]="log.eventType.includes('PRODUCT')">
+                    <span class="ims-badge"
+                      [class.success]="log.eventType.includes('SALE')"
+                      [class.warning]="log.eventType.includes('STOCK')"
+                      [class.info]="log.eventType.includes('PRODUCT')">
                       {{ log.eventType }}
                     </span>
                   </td>
@@ -110,14 +118,14 @@ import { AuditLogResponse } from '../../../core/models/admin.models';
         </div>
 
         <!-- Pagination Bar -->
-        <div class="pagination-bar">
+        <div class="ims-pagination">
           <span>Page {{ currentPage() + 1 }} of {{ totalPages() > 0 ? totalPages() : 1 }} (Total: {{ totalElements() }} entries)</span>
-          <div class="page-buttons">
+          <div class="ims-page-actions">
             <button mat-stroked-button [disabled]="currentPage() === 0 || loading()" (click)="loadLogs(currentPage() - 1)">
-              Previous
+              <mat-icon>chevron_left</mat-icon> Previous
             </button>
             <button mat-stroked-button [disabled]="currentPage() >= totalPages() - 1 || loading()" (click)="loadLogs(currentPage() + 1)">
-              Next
+              Next <mat-icon>chevron_right</mat-icon>
             </button>
           </div>
         </div>
@@ -125,82 +133,7 @@ import { AuditLogResponse } from '../../../core/models/admin.models';
     </div>
   `,
   styles: [`
-    .page-container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-    .header-section {
-      margin-bottom: 1.5rem;
-    }
-    .header-section h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: #1a237e;
-    }
-    .header-section p {
-      color: #64748b;
-      margin: 0;
-    }
-    .mb-3 { margin-bottom: 1rem; }
-    .content-card {
-      border-radius: 12px;
-      padding: 1.5rem;
-    }
-    .toolbar {
-      margin-bottom: 1.5rem;
-    }
-    .filters {
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .table-wrap {
-      overflow-x: auto;
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-    }
-    .data-table th {
-      background: #f1f5f9;
-      padding: 12px;
-      text-align: left;
-      font-weight: 600;
-      color: #475569;
-      border-bottom: 2px solid #e2e8f0;
-    }
-    .data-table td {
-      padding: 12px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #1e293b;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 9999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: #f1f5f9;
-      color: #475569;
-    }
-    .badge-sale { background: #dcfce7; color: #166534; }
-    .badge-stock { background: #fef3c7; color: #92400e; }
-    .badge-product { background: #e0f2fe; color: #0369a1; }
-    .pagination-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 1.5rem;
-      font-size: 0.875rem;
-      color: #64748b;
-    }
-    .page-buttons {
-      display: flex;
-      gap: 0.5rem;
-    }
+    .nowrap { white-space: nowrap; }
   `],
 })
 export class AuditLogsComponent implements OnInit {
