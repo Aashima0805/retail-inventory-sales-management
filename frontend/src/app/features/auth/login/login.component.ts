@@ -30,19 +30,54 @@ import { AuthService } from '../../../core/services/auth.service';
   ],
   template: `
     <div class="login-page">
-      <div class="login-wrapper">
-        <div class="brand-header">
-          <div class="brand-badge">
-            <mat-icon>storefront</mat-icon>
+      <div class="login-shell">
+        <!-- Left Brand Panel -->
+        <div class="brand-panel">
+          <div class="brand-top">
+            <div class="brand-badge">
+              <mat-icon>storefront</mat-icon>
+            </div>
+            <span class="brand-tag">Operations Suite</span>
           </div>
-          <h1>Retail IMS</h1>
-          <p>Inventory &amp; Sales Management System</p>
+
+          <div class="brand-copy">
+            <h1>Retail IMS</h1>
+            <p>
+              Streamline inventory tracking, supplier deliveries, point-of-sale checkout,
+              and operational reporting in one unified workspace.
+            </p>
+          </div>
+
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-icon"><mat-icon>inventory_2</mat-icon></div>
+              <div>
+                <strong>Real-Time Stock Control</strong>
+                <span>Automated stock updates &amp; low-stock alerts</span>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><mat-icon>point_of_sale</mat-icon></div>
+              <div>
+                <strong>Fast POS &amp; Receipts</strong>
+                <span>Instant checkout with printable receipts</span>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><mat-icon>verified_user</mat-icon></div>
+              <div>
+                <strong>Role-Based Security</strong>
+                <span>Dedicated views for Admin, Cashier &amp; Inventory</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <mat-card class="login-card">
-          <div class="card-top">
-            <h2>Sign in to your account</h2>
-            <p>Enter your staff credentials to access your workspace.</p>
+        <!-- Right Sign-In Form Panel -->
+        <div class="form-panel">
+          <div class="form-header">
+            <h2>Welcome back</h2>
+            <p>Sign in with your staff credentials to continue.</p>
           </div>
 
           @if (errorMessage()) {
@@ -114,10 +149,10 @@ import { AuthService } from '../../../core/services/auth.service';
             </button>
           </form>
 
-          <div class="login-footer">
-            <span>Role-based access: Admin &bull; Cashier &bull; Inventory Staff</span>
+          <div class="form-footer">
+            <span>Retail Inventory &amp; Sales Management System</span>
           </div>
-        </mat-card>
+        </div>
       </div>
     </div>
   `,
@@ -128,73 +163,146 @@ import { AuthService } from '../../../core/services/auth.service';
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
-      background-color: var(--ims-navy-900);
-      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-      background-size: 24px 24px;
+      background: linear-gradient(135deg, #fffbf5 0%, #fff1e0 55%, #ffe4c4 100%);
     }
 
-    .login-wrapper {
+    .login-shell {
       width: 100%;
-      max-width: 420px;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #fed7aa;
+      box-shadow: 0 24px 48px rgba(154, 52, 18, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
     }
 
-    .brand-header {
-      text-align: center;
-      margin-bottom: 1.5rem;
+    .brand-panel {
+      background: linear-gradient(155deg, #ea580c 0%, #c2410c 60%, #9a3412 100%);
+      color: #ffffff;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .brand-badge {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: var(--ims-primary);
-      color: #ffffff;
-      display: inline-flex;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 0.75rem;
-      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.35);
+      color: #ffffff;
     }
 
     .brand-badge mat-icon {
-      font-size: 28px;
-      width: 28px;
-      height: 28px;
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
     }
 
-    .brand-header h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.5rem;
-      font-weight: 700;
+    .brand-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ffedd5;
+    }
+
+    .brand-copy h1 {
+      margin: 0 0 0.75rem;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-copy p {
+      margin: 0;
+      font-size: 0.925rem;
+      line-height: 1.6;
+      color: #ffedd5;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-icon mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
       color: #ffffff;
     }
 
-    .brand-header p {
-      margin: 0;
-      font-size: 0.875rem;
-      color: #94a3b8;
+    .feature-item strong {
+      display: block;
+      font-size: 0.85rem;
+      color: #ffffff;
     }
 
-    .login-card {
-      padding: 2rem !important;
-      border-radius: 16px !important;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35) !important;
+    .feature-item span {
+      display: block;
+      font-size: 0.76rem;
+      color: #fed7aa;
     }
 
-    .card-top {
-      margin-bottom: 1.5rem;
+    .form-panel {
+      padding: 2.75rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #ffffff;
     }
 
-    .card-top h2 {
-      margin: 0 0 0.25rem;
-      font-size: 1.2rem;
+    .form-header {
+      margin-bottom: 1.75rem;
+    }
+
+    .form-header h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.5rem;
       font-weight: 700;
       color: var(--ims-navy-900);
     }
 
-    .card-top p {
+    .form-header p {
       margin: 0;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       color: var(--ims-text-muted);
     }
 
@@ -203,12 +311,12 @@ import { AuthService } from '../../../core/services/auth.service';
     }
 
     mat-form-field {
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.45rem;
     }
 
     .login-btn {
       margin-top: 0.75rem;
-      height: 46px;
+      height: 48px;
       font-size: 0.95rem;
     }
 
@@ -219,13 +327,30 @@ import { AuthService } from '../../../core/services/auth.service';
       gap: 0.5rem;
     }
 
-    .login-footer {
-      margin-top: 1.5rem;
+    .form-footer {
+      margin-top: 2rem;
       padding-top: 1rem;
       border-top: 1px solid var(--ims-border);
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: var(--ims-text-muted);
+    }
+
+    @media (max-width: 820px) {
+      .login-shell {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+      }
+      .brand-panel {
+        padding: 1.75rem;
+        gap: 1.25rem;
+      }
+      .feature-list {
+        display: none;
+      }
+      .form-panel {
+        padding: 2rem 1.75rem;
+      }
     }
   `],
 })
