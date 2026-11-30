@@ -179,11 +179,11 @@ const NAV_ITEMS: NavItem[] = [
 
     .sidenav {
       width: 256px;
-      background: var(--ims-navy-900);
-      color: #e2e8f0;
+      background: linear-gradient(180deg, #fffbf5 0%, #fff1e0 100%);
+      color: #0f172a;
       display: flex;
       flex-direction: column;
-      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      border-right: 1px solid #fed7aa;
     }
 
     .brand {
@@ -191,19 +191,20 @@ const NAV_ITEMS: NavItem[] = [
       align-items: center;
       gap: 12px;
       padding: 20px 18px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid #fed7aa;
     }
 
     .brand-mark {
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: var(--ims-primary);
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #ffffff;
       flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
     }
 
     .brand-mark mat-icon {
@@ -222,14 +223,14 @@ const NAV_ITEMS: NavItem[] = [
       font-family: var(--ims-font-display);
       font-size: 1.05rem;
       font-weight: 700;
-      color: #ffffff;
+      color: #0f172a;
       letter-spacing: -0.01em;
     }
 
     .brand-sub {
       font-size: 0.72rem;
-      color: #94a3b8;
-      font-weight: 500;
+      color: #9a3412;
+      font-weight: 600;
     }
 
     .nav-section-label {
@@ -238,7 +239,7 @@ const NAV_ITEMS: NavItem[] = [
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #64748b;
+      color: #9a3412;
     }
 
     .nav-list {
@@ -248,15 +249,24 @@ const NAV_ITEMS: NavItem[] = [
     }
 
     a[mat-list-item] {
-      color: #cbd5e1 !important;
+      --mdc-list-item-label-text-color: #1e293b;
+      --mdc-list-item-hover-label-text-color: #0f172a;
+      --mdc-list-item-focus-label-text-color: #0f172a;
+      color: #1e293b !important;
       border-radius: 8px !important;
       margin-bottom: 3px;
       height: 42px !important;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
+    a[mat-list-item] ::ng-deep .mdc-list-item__primary-text {
+      color: #1e293b !important;
+      font-weight: 500;
+      font-size: 0.875rem;
+    }
+
     a[mat-list-item] mat-icon {
-      color: #94a3b8 !important;
+      color: #64748b !important;
       margin-right: 12px !important;
       font-size: 20px;
       width: 20px;
@@ -264,30 +274,34 @@ const NAV_ITEMS: NavItem[] = [
     }
 
     a[mat-list-item]:hover {
-      background: rgba(255, 255, 255, 0.07) !important;
-      color: #ffffff !important;
+      background: rgba(234, 88, 12, 0.08) !important;
+      color: #0f172a !important;
     }
 
     a[mat-list-item]:hover mat-icon {
-      color: #e2e8f0 !important;
+      color: #ea580c !important;
     }
 
     a[mat-list-item].active-link {
-      background: rgba(15, 118, 110, 0.28) !important;
-      color: #ffffff !important;
-      font-weight: 600;
-      box-shadow: inset 3px 0 0 #14b8a6;
+      background: linear-gradient(90deg, rgba(234, 88, 12, 0.16) 0%, rgba(251, 146, 60, 0.12) 100%) !important;
+      color: #9a3412 !important;
+      box-shadow: inset 3px 0 0 #ea580c;
+    }
+
+    a[mat-list-item].active-link ::ng-deep .mdc-list-item__primary-text {
+      color: #9a3412 !important;
+      font-weight: 700;
     }
 
     a[mat-list-item].active-link mat-icon {
-      color: #2dd4bf !important;
+      color: #ea580c !important;
     }
 
     .sidenav-footer {
       margin-top: auto;
       padding: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(0, 0, 0, 0.15);
+      border-top: 1px solid #fed7aa;
+      background: rgba(255, 237, 213, 0.55);
     }
 
     .user-chip {
@@ -301,12 +315,12 @@ const NAV_ITEMS: NavItem[] = [
       width: 34px;
       height: 34px;
       border-radius: 8px;
-      background: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #ffffff;
+      border: 1px solid #fdba74;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #2dd4bf;
+      color: #ea580c;
       flex-shrink: 0;
     }
 
@@ -324,8 +338,8 @@ const NAV_ITEMS: NavItem[] = [
 
     .user-name {
       font-size: 0.85rem;
-      font-weight: 600;
-      color: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -333,7 +347,8 @@ const NAV_ITEMS: NavItem[] = [
 
     .user-role {
       font-size: 0.72rem;
-      color: #94a3b8;
+      font-weight: 600;
+      color: #9a3412;
     }
 
     .sidenav-content {
