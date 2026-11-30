@@ -322,9 +322,9 @@ import {
       justify-content: center;
       flex-shrink: 0;
     }
-    .module-icon.teal { background: var(--ims-primary-soft); color: var(--ims-primary); }
-    .module-icon.blue { background: #eff6ff; color: #1d4ed8; }
-    .module-icon.purple { background: #f5f3ff; color: #6d28d9; }
+    .module-icon.teal { background: #fff7ed; color: #ea580c; }
+    .module-icon.blue { background: #ffedd5; color: #c2410c; }
+    .module-icon.purple { background: #fef3c7; color: #b45309; }
     .module-icon.green { background: var(--ims-success-soft); color: var(--ims-success); }
     .module-icon.slate { background: #f1f5f9; color: #475569; }
     .module-icon.amber { background: var(--ims-warning-soft); color: var(--ims-warning); }

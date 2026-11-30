@@ -256,8 +256,8 @@ import { printSaleReceipt } from '../../../core/utils/receipt-print.util';
       justify-content: center;
       flex-shrink: 0;
     }
-    .action-icon.teal { background: var(--ims-primary-soft); color: var(--ims-primary); }
-    .action-icon.blue { background: #eff6ff; color: #1d4ed8; }
+    .action-icon.teal { background: #fff7ed; color: #ea580c; }
+    .action-icon.blue { background: #ffedd5; color: #c2410c; }
     .action-body { flex: 1; }
     .action-body h3 { margin: 0 0 2px; font-size: 1rem; font-weight: 700; }
     .action-body p { margin: 0; font-size: 0.825rem; color: var(--ims-text-muted); }

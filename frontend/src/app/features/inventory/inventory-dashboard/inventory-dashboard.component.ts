@@ -332,9 +332,9 @@ import { Product, StockReceiptResponse } from '../../../core/models/admin.models
       justify-content: center;
       flex-shrink: 0;
     }
-    .action-icon.teal { background: var(--ims-primary-soft); color: var(--ims-primary); }
-    .action-icon.blue { background: #eff6ff; color: #1d4ed8; }
-    .action-icon.purple { background: #f5f3ff; color: #6d28d9; }
+    .action-icon.teal { background: #fff7ed; color: #ea580c; }
+    .action-icon.blue { background: #ffedd5; color: #c2410c; }
+    .action-icon.purple { background: #fef3c7; color: #b45309; }
     .action-body { flex: 1; }
     .action-body h3 { margin: 0 0 2px; font-size: 0.975rem; font-weight: 700; }
     .action-body p { margin: 0; font-size: 0.8rem; color: var(--ims-text-muted); }
